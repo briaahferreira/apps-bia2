@@ -1,0 +1,976 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Meu Insta</title>
+<meta name="claude:search" content="Organizador de conteúdo para Instagram: ideias que andam de ideia a postado, prévia do feed, calendário da semana e do mês, lista do que gravar e fotografar com takes, dia de gravação montado pelo Claude, salvos, músicas, parcerias, hashtags e legendas, números com análise e mídia kit. Mostra o próximo passo do dia, monta carrosséis em imagem, guarda visual e estilos de edição e decide o destino de cada post. O Claude escreve gancho, roteiro e legenda, diz em que segundo a pessoa sairia e se o texto tem cara de IA. Parecido com planner de conteúdo ou social media planner, em rosa e roxo.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;800&family=Unbounded:wght@500;700;800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a creator's planning desk
+   IDEA the profile grid itself: posts become tiles before they exist
+   PICTURE a phone frame with the upcoming feed as a 3-column grid, tiles coloured by pillar
+   COLOUR blush ground, magenta ink lead, violet support, orange accent for "hoje"
+   TYPE Syne display + Nunito Sans text
+   LAYOUT laptop: phone grid left, week + pipeline right; phone: title, grid, week */
+:root{color-scheme:light dark;--bg:light-dark(#fff4f8,#170d1a);--card:light-dark(#ffffff,#241627);--soft:light-dark(#fde6ef,#321f37);--ink:light-dark(#2a1631,#f8e9f3);--mute:light-dark(#83647c,#b99bb2);--pink:light-dark(#d8246f,#ff5da2);--vio:light-dark(#7b3fb5,#b98af0);--org:light-dark(#e8600c,#ff9a4d);--line:light-dark(#f0d0df,#4a3150)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding-block:20px 60px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1{font:800 clamp(32px,5vw,46px)/1.05 Syne,sans-serif;letter-spacing:-.02em;margin:0}
+h2{font:800 22px/1.15 Syne,sans-serif;margin:0 0 10px}
+h3{font:700 17px/1.2 "Nunito Sans",sans-serif;margin:0 0 6px}
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:14px}
+.sub{color:var(--mute);margin:4px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px;font:600 14px "Nunito Sans";cursor:pointer;min-height:36px}
+.chip.on{background:var(--pink);border-color:var(--pink);color:#fff}
+nav{display:flex;gap:4px;overflow-x:auto;border-bottom:2px solid var(--line);margin:0 0 18px}
+nav button{flex:none;border:0;background:none;color:var(--mute);font:800 15px "Nunito Sans";padding:10px 12px;cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-2px}
+nav button.on{color:var(--pink);border-color:var(--pink)}
+.grid2{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.phone{background:var(--card);border:1px solid var(--line);border-radius:34px;padding:14px 10px 16px;box-shadow:0 1px 0 var(--line)}
+.phead{display:flex;align-items:center;gap:10px;padding:4px 8px 12px}
+.ava{width:54px;height:54px;border-radius:50%;background:conic-gradient(var(--org),var(--pink),var(--vio),var(--org));padding:3px;flex:none}
+.ava i{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--card);font:800 20px Syne;font-style:normal;color:var(--pink)}
+.stat{display:flex;gap:14px;font-size:13px;color:var(--mute)}.stat b{display:block;color:var(--ink);font-size:16px}
+.feed{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+.tile{position:relative;aspect-ratio:4/5;border:0;border-radius:4px;padding:8px 7px;text-align:left;color:#fff;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;font:700 12.5px/1.2 "Nunito Sans"}
+.tile.pend{outline:2px dashed color-mix(in srgb,#fff 70%,transparent);outline-offset:-5px}
+.tile .ic{font-size:13px;opacity:.95;display:flex;justify-content:space-between;gap:4px}
+.tile .tt{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 2px #0005}
+.tile.empty{background:var(--soft);color:var(--mute);justify-content:center;align-items:center;text-align:center;font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--mute);margin-top:10px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.day{background:var(--soft);border-radius:12px;padding:8px 6px;min-height:92px;font-size:13px}
+.day.hoje{outline:2px solid var(--org)}
+.day b{display:block;font:800 13px "Nunito Sans";color:var(--mute)}.day.hoje b{color:var(--org)}
+.mini{display:block;width:100%;border:0;border-radius:6px;color:#fff;font:700 12px/1.2 "Nunito Sans";padding:4px 5px;margin-top:4px;text-align:left;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:600px){.week{grid-template-columns:minmax(0,1fr)}.day{min-height:0;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.day b{width:100%}.mini{width:auto;max-width:100%;margin:0}}
+.mcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px}
+.mcal .wd{text-align:center;font-size:13px;font-weight:800;color:var(--mute)}
+.mc{border:0;background:var(--soft);border-radius:10px;min-height:66px;padding:4px;text-align:left;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;gap:2px;font:inherit;overflow:hidden}
+.mc b{font-size:13px;color:var(--mute)}
+.mc.hoje{outline:2px solid var(--org)}
+.mc.on{outline:2px solid var(--pink)}
+.mm{display:block;border-radius:4px;color:#fff;font:700 12px/1.2 "Nunito Sans";padding:2px 4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+@media(max-width:600px){.mc{min-height:50px}.mm{font-size:0;height:6px;padding:0}}
+.rev{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.pipe{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:6px}
+@media(max-width:600px){.pipe{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.st{border:0;background:var(--soft);border-radius:12px;padding:8px;text-align:left;cursor:pointer;color:var(--ink)}
+.st b{display:block;font:800 26px/1 Syne}.st span{font-size:13px;color:var(--mute)}
+.st.on{background:var(--pink);color:#fff}.st.on span{color:#fffc}
+.list{display:grid;gap:8px}
+.row{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer;text-align:left;width:100%;color:var(--ink);font:inherit}
+.sw{width:12px;align-self:stretch;border-radius:6px;flex:none}
+.row .m{flex:1}.row small{display:block;color:var(--mute);font-size:13px}
+.tag{font-size:12px;font-weight:800;border-radius:99px;padding:2px 8px;background:var(--soft);color:var(--vio);white-space:nowrap}
+.btn{border:0;border-radius:12px;padding:10px 14px;font:800 15px "Nunito Sans";background:var(--pink);color:#fff;cursor:pointer;min-height:44px}
+.btn.alt{background:var(--soft);color:var(--ink)}.btn.sm{min-height:34px;padding:6px 10px;font-size:13px}
+.btn:disabled{opacity:.5}
+input,select,textarea{font:16px "Nunito Sans";color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;width:100%}
+textarea{min-height:90px;resize:vertical}
+label{display:block;font-weight:800;font-size:14px;margin:12px 0 4px}
+.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 10px}
+.small{font-size:13px;color:var(--mute)}
+.sheet{position:fixed;inset:0;background:#0007;display:flex;justify-content:center;align-items:flex-end;z-index:9}
+.sheet>div{background:var(--bg);width:min(680px,100%);max-height:92svh;overflow:auto;border-radius:22px 22px 0 0;padding:18px max(16px,env(safe-area-inset-left,0px)) calc(24px + env(safe-area-inset-bottom,0px))}
+@media(min-width:700px){.sheet{align-items:center}.sheet>div{border-radius:22px}}
+.steps{display:flex;flex-wrap:wrap;gap:4px}
+.steps button{flex:1 1 auto;border:1.5px solid var(--line);background:var(--card);color:var(--mute);border-radius:10px;padding:7px 8px;font:800 13px "Nunito Sans";cursor:pointer}
+.steps button.on{background:var(--vio);border-color:var(--vio);color:#fff}
+.tk{display:flex;gap:8px;align-items:center;padding:4px 0}.tk input{width:20px;height:20px}
+.ai{background:var(--soft);border-radius:14px;padding:12px;margin-top:12px}
+.opt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 10px;margin-top:6px;cursor:pointer;font:inherit}
+.chart{width:100%;height:170px}
+.chart text{font:12px "Nunito Sans";fill:var(--mute);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;z-index:20}
+.empty-s{text-align:center;color:var(--mute);padding:26px 10px}
+.tbl{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+<style>
+.hj{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px 28px;margin-bottom:16px}.hj h2{margin:4px 0;font-size:24px}
+.crg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px;margin-top:12px}#cr-cv{width:100%;max-width:340px;margin:auto;display:block;aspect-ratio:4/5;border-radius:12px;touch-action:none;cursor:grab}
+/* GLOW LAYER: futurista e fofo — aurora, vidro, brilho suave */
+:root{--bg:light-dark(#fdf3fb,#120a1c);--card:light-dark(#ffffffc7,#22153299);--soft:light-dark(#f7e8f6c0,#3a2550aa);--line:light-dark(#ffffffee,#ffffff1f);--edge:light-dark(#ecd3ea,#ffffff14);--grad:linear-gradient(120deg,#ff5fa2,#b06bff 55%,#5fc8ff);--glow:light-dark(0 10px 30px -12px #c04ab066,0 10px 30px -10px #000c);--disp:Unbounded,Syne,sans-serif}
+body{background:var(--bg);font-family:"Nunito Sans",system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:-20vmax;z-index:-1;pointer-events:none;background:radial-gradient(38vmax 30vmax at 12% 8%,light-dark(#ffc4e3,#7a1f5a88),transparent 70%),radial-gradient(34vmax 30vmax at 92% 18%,light-dark(#d9c8ff,#4b2a9a88),transparent 70%),radial-gradient(40vmax 34vmax at 70% 95%,light-dark(#c4ecff,#1d4f7a77),transparent 70%);filter:blur(10px)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(light-dark(#b06bff22,#ffffff14) 1px,transparent 1.2px);background-size:22px 22px;mask:linear-gradient(#000,transparent 60%)}
+h1{font:800 clamp(30px,6vw,50px)/1.05 var(--disp);letter-spacing:-.03em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;width:fit-content}
+h1::after{content:" ✦";font-size:.5em;vertical-align:.7em;-webkit-text-fill-color:#ff8cc6;animation:tw 2.4s ease-in-out infinite}
+@keyframes tw{50%{opacity:.35;transform:scale(.8)}}
+h2{font:700 19px/1.2 var(--disp);letter-spacing:-.01em}
+.sub{font-weight:600}
+nav{position:sticky;top:max(8px,env(safe-area-inset-top,0px));z-index:5;border:1px solid var(--line);background:light-dark(#ffffffa8,#1e122ccc);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-radius:99px;padding:5px;gap:4px;box-shadow:var(--glow);scrollbar-width:none;margin-bottom:20px}
+nav::-webkit-scrollbar{display:none}
+nav button{border:0;margin:0;border-radius:99px;padding:9px 15px;font:800 14px "Nunito Sans";transition:background .2s,color .2s,box-shadow .2s}
+nav button:hover{color:var(--ink)}
+nav button.on{background:var(--grad);color:#fff;box-shadow:0 6px 16px -6px #b06bffaa}
+.card,.phone{background:var(--card);border:1px solid var(--line);outline:1px solid var(--edge);outline-offset:-1px;backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);box-shadow:var(--glow),inset 0 1px 0 light-dark(#fff,#ffffff1a);border-radius:26px}
+.card{padding:18px}
+.phone{border-radius:38px;padding:16px 12px 18px;position:relative}
+.phone::before{content:"";display:block;width:84px;height:6px;border-radius:9px;margin:0 auto 10px;background:light-dark(#e9d4ec,#ffffff22)}
+.ava{box-shadow:0 0 0 4px light-dark(#fff,#22153299),0 0 18px #ff5fa288}
+.ava i{font-family:var(--disp)}
+.stat b{font-family:var(--disp);font-size:15px}
+.feed{gap:5px}
+.tile{border-radius:12px;box-shadow:inset 0 1px 0 #fff5,0 6px 14px -8px #0006;transition:transform .15s}
+.tile:hover{transform:translateY(-2px) scale(1.02)}
+.tile::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,#ffffff40,transparent 45%);pointer-events:none}
+.tile.empty{border:1.5px dashed light-dark(#e2c3e3,#ffffff24);box-shadow:none;background:light-dark(#ffffff80,#ffffff08)}
+.dot{border-radius:50%}
+.day,.mc,.st{background:var(--soft);border:1px solid var(--line);border-radius:16px}
+.day.hoje,.mc.hoje{outline:0;background:linear-gradient(var(--card),var(--card)) padding-box,var(--grad) border-box;border:2px solid transparent;box-shadow:0 0 16px -4px #ff5fa288}
+.day.hoje b{color:var(--pink)}
+.mc.on{outline:2px solid var(--vio)}
+.mini,.mm{border-radius:99px;box-shadow:0 3px 8px -4px #0005}
+.mini{padding:4px 9px}
+.st{padding:10px;transition:transform .15s}
+.st:hover{transform:translateY(-1px)}
+.st b{font:700 24px/1 var(--disp);background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;width:fit-content}
+.st.on{background:var(--grad);border-color:transparent;box-shadow:0 8px 20px -8px #b06bffaa}
+.st.on b{color:#fff;-webkit-text-fill-color:#fff;background:none}
+.st b[style]{font-size:clamp(14px,4.2vw,20px)!important;white-space:nowrap}
+.row{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 4px 14px -10px light-dark(#a0408a55,#000);transition:transform .15s}
+.row:hover{transform:translateY(-1px)}
+.sw{width:8px}
+.tag{background:light-dark(#f2e6ff,#b06bff26);color:var(--vio);border-radius:99px}
+.btn{border-radius:99px;background:var(--grad);background-size:140% 100%;box-shadow:0 8px 18px -8px #c04ab0aa,inset 0 1px 0 #ffffff55;transition:transform .15s,box-shadow .2s,background-position .4s;padding:10px 18px}
+.btn:hover{background-position:100% 0;transform:translateY(-1px)}
+.btn:active{transform:scale(.97)}
+.btn.alt{background:var(--soft);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.btn.sm{padding:6px 13px}
+.chip{border:1px solid var(--edge);background:var(--soft);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-weight:700}
+.chip.on{background:var(--grad);border-color:transparent;box-shadow:0 6px 14px -6px #b06bffaa}
+input,select,textarea{background:light-dark(#ffffffd9,#ffffff0d);border:1.5px solid var(--edge);border-radius:14px;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:#b06bff;box-shadow:0 0 0 4px #b06bff2e}
+.steps button{border-radius:99px;border:1px solid var(--edge)}
+.steps button.on{background:var(--grad);border-color:transparent}
+.ai{background:linear-gradient(var(--card),var(--card)) padding-box,var(--grad) border-box;border:1.5px solid transparent;border-radius:20px}
+.opt{border-radius:14px;border:1px solid var(--edge)}
+.sheet{background:light-dark(#3a184a55,#000a);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.sheet>div{background:light-dark(#fff8fd,#1b1128);border-radius:30px 30px 0 0;box-shadow:0 -10px 40px -10px #b06bff55}
+@media(min-width:700px){.sheet>div{border-radius:30px}}
+.toast{border-radius:99px;background:var(--grad);color:#fff;box-shadow:0 10px 24px -8px #b06bffaa}
+.empty-s::before{content:"✧ ";color:#ff8cc6}
+.kpi{grid-template-columns:repeat(5,minmax(0,1fr));margin:0 0 16px}@media(max-width:600px){.kpi{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.st.warn{background:var(--org);border-color:transparent}.st.warn b{-webkit-text-fill-color:#fff;background:none}.st.warn span{color:#fffd}
+.kb{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,1fr);gap:10px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory}
+.kcol{background:var(--soft);border:1px solid var(--line);border-radius:20px;padding:10px;scroll-snap-align:start;display:grid;gap:8px;align-content:start}
+.kcol h3{display:flex;justify-content:space-between;align-items:center;margin:0 2px 2px}
+.kcard{background:var(--card);border-radius:14px;padding:9px;display:grid;gap:7px;box-shadow:0 4px 12px -9px #0006}
+.kt{all:unset;cursor:pointer;display:grid;gap:2px}.kt:focus-visible{outline:2px solid var(--vio);border-radius:8px}.kt small{color:var(--mute);font-size:13px}
+.pf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;margin:10px 0}.pf small{grid-column:1/-1;color:var(--mute);font-size:12.5px}
+.pf i{grid-column:1/-1;display:block;height:8px;border-radius:9px;background:light-dark(#0000000a,#ffffff10)}.pf i em{display:block;height:100%;border-radius:9px;background:var(--grad)}.pf i.md em{background:light-dark(#d9c3e6,#6b4f80)}
+.ring{width:76px;height:76px;border-radius:50%;background:conic-gradient(#ff5fa2,#b06bff calc(var(--p)*1%),light-dark(#efdff0,#3a2550) 0);display:grid;place-items:center;flex:none}
+.ring b{display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:light-dark(#fff,#22153a);font:700 15px var(--disp)}
+.bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.bars .bw{height:90px;display:flex;align-items:end;justify-content:center}
+.bars .bw i{display:block;width:100%;max-width:30px;border-radius:8px 8px 4px 4px;background:color-mix(in srgb,var(--vio) 35%,transparent)}.bars .bw i.best{background:var(--grad)}.bars small{display:block;text-align:center;color:var(--mute);font-size:12.5px}
+.wk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 12px}.wk>div{padding:10px 12px;border-radius:18px;background:light-dark(#ffffffb0,#ffffff0d);border:1px solid var(--line)}.wk b{display:block;font:700 20px/1.1 var(--disp)}.wk span{font-size:12.5px;color:var(--mute)}.wk i{font-style:normal;font-size:12px;font-weight:800}
+@media(max-width:600px){.wk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.wkh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 2px 6px}.wkh b{font:700 15px var(--disp)}
+.lab{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:14px 0 4px}.lab label{margin:0}
+.aib{min-height:30px!important;padding:3px 11px!important;font-size:12.5px!important}
+.passo{cursor:pointer;border:0;font:inherit;font-size:12px}
+.cp{margin-top:6px;padding:8px;border-radius:16px;background:linear-gradient(var(--card),var(--card)) padding-box,var(--grad) border-box;border:1.5px solid transparent}
+.pbar{display:flex;height:14px;border-radius:99px;overflow:hidden;gap:2px;margin-top:6px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@supports not (color:light-dark(#000,#fff)){:root{--card:#ffffffc7;--soft:#f7e8f6c0;--line:#ffffffee;--edge:#ecd3ea}}
+.mini.late,.mm.late{outline:2.5px solid var(--org);outline-offset:1px}
+.mini.late::before{content:"⚠ "}
+.etleg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:10px;font-size:12px;color:var(--mute)}
+.etleg i{display:inline-block;width:10px;height:10px;border-radius:99px;margin-right:4px;vertical-align:-1px}
+.cnt{margin:10px 0 0;font-weight:700;font-size:13.5px;line-height:1.4}
+.cnt .w{color:var(--org)}
+.latew{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.mudou{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:20px;margin:0 0 12px;background:linear-gradient(var(--card),var(--card)) padding-box,var(--grad) border-box;border:1.5px solid transparent}
+.mudou .e{font-size:22px;line-height:1.1}
+.mudou b{font:700 15px/1.35 var(--disp);display:block}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.split>div{padding:10px;border-radius:14px;background:light-dark(#ffffffb0,#ffffff0d);border:1px solid var(--line)}
+.split b{display:block;font-size:13px}.split span{font-size:12.5px;color:var(--mute)}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin-top:10px}
+.duo>div{padding:10px;border-radius:14px;background:light-dark(#ffffffb0,#ffffff0d);border:1px solid var(--line);min-width:0}
+.fonte{display:inline-block;font-size:11.5px;font-weight:800;border-radius:99px;padding:2px 8px;white-space:nowrap;margin-top:4px}
+.fonte.dados{background:#1f9d6322;color:#1f9d63}
+.fonte.palpite{background:light-dark(#fff1dc,#ff9a4d22);color:var(--org)}
+.hk{padding:6px 0;border-top:1px solid var(--line);font-size:13.5px}.hk:first-of-type{border-top:0}
+.hk small{display:block;color:var(--mute);font-size:12px}
+.trrow{display:block;padding:10px 0;border-top:1px solid var(--line)}
+</style>
+
+<div class="wrap">
+ <div class="top">
+  <div><h1>Meu Insta</h1><p class="sub">Da ideia ao post: planeje, grave, poste e veja o que funcionou.</p></div>
+  <div class="chips" id="contas"></div>
+ </div>
+ <nav id="nav"></nav>
+ <main id="view"></main>
+</div>
+<div id="sheet"></div>
+<div id="estudio"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const WD=['dom','seg','ter','qua','qui','sex','sáb'];
+const fmt=k=>{if(!k)return'sem data';const d=pd(k);return WD[d.getDay()]+' '+pad(d.getDate())+'/'+pad(d.getMonth()+1)};
+const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const ETAPAS=['Ideia','Roteiro','Gravação','Edição','Agendado','Postado'];
+const ETC=['#7c5cd6','#b86e00','#d63a73','#2f6fe0','#0f8f8a','#1f9d63'];
+const FMT={reels:['▶','Reels'],carrossel:['❐','Carrossel'],foto:['◻','Foto'],stories:['◌','Stories']};
+const TABS=[['planejar','✦ Planejar'],['gravar','📸 Gravar e fotografar'],['ideias','💡 Ideias'],['musicas','🎵 Músicas'],['salvos','🔖 Salvos'],['publis','💼 Parcerias'],['banco','# Hashtags e legendas'],['numeros','📈 Números']];
+const PIL0=[{n:'Rotina e faculdade',c:'#d8246f'},{n:'Treino e saúde',c:'#e8600c'},{n:'Viagens',c:'#0f8f8a'},{n:'Livros',c:'#7b3fb5'},{n:'Looks e beleza',c:'#c2417f'}];
+const TIPOS=['Vídeo dance','Prompt / IA','Trend','Áudio','Estética','Roteiro','Estudo','Outro'];
+let S={posts:{},salvos:{},nums:{},publis:{},musicas:{},cfg:{}};
+const PST=['Proposta','Fechada','Em produção','Entregue','Paga'];
+const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const arr=x=>Array.isArray(x)?x:[];
+function cobrTxt(o){const f=cfg().freela||{},at=o.prazo&&o.prazo<hoje();
+ return `Oi, ${o.marca}! Tudo bem? 😊\n${at?'Passando pra lembrar da':'Segue a'} cobrança ${o.ent?'de '+o.ent:'do trabalho'}:\n\n💰 Valor: ${money(o.valor)}${o.prazo?'\n📅 Vencimento: '+fmt(o.prazo):''}${f.pix?'\n🔑 Pix: '+f.pix+(f.nome?' ('+f.nome+')':''):''}\n\nQualquer dúvida é só me chamar. Obrigada! 💗${f.nome?'\n'+f.nome:''}`}
+const money=n=>'R$ '+(+n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+let UI={tab:'planejar',conta:'todas',etapa:null,open:null,ai:null,busy:false};
+let DB=null,UID=null,LOCAL=false,SAMPLE=null;
+const base=()=>'data/users/'+UID+'/insta';
+const cfg=()=>Object.assign({pilares:PIL0,contas:['Pessoal'],tags:[],ctas:[]},S.cfg);
+const pil=n=>cfg().pilares.find(p=>p.n===n)||{n:n||'Sem pilar',c:'#8a7a86'};
+const toast=t=>{const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2200)};
+function saveLocal(){if(!LOCAL)return;try{localStorage.setItem('insta-v1',JSON.stringify(S))}catch(e){}}
+async function put(col,o,ks){if(col==='posts'){const a=S.posts[o.id];if(!a||a.et!==o.et)o=Object.assign({},o,{etd:hoje()})}S[col][o.id]=o;render(ks);if(DB)try{await DB.collection(base()+'/'+col).doc(o.id).set(o)}catch(e){toast('Não consegui salvar agora')}else saveLocal()}
+async function del(col,id){delete S[col][id];render();if(DB)try{await DB.collection(base()+'/'+col).doc(id).delete()}catch(e){}else saveLocal()}
+async function putCfg(p){S.cfg=Object.assign({},S.cfg,p);render();if(DB)try{await DB.doc(base()).set(S.cfg)}catch(e){}else saveLocal()}
+const posts=()=>Object.values(S.posts).filter(p=>!p.pausa&&(UI.conta==='todas'||p.conta===UI.conta));
+const hoje=()=>key(new Date());
+
+function tileHtml(p){const c=pil(p.pilar).c,f=FMT[p.fmt]||FMT.reels;
+ return `<button class="tile ${p.et<5?'pend':''}" data-open="${esc(p.id)}" style="background:linear-gradient(160deg,${c},color-mix(in srgb,${c} 55%,#1b0c20))"><span class="ic"><span>${f[0]}</span><span>${p.et<5?(atr(p)?'⚠ atrasado':esc(ETAPAS[p.et])):'✓'}</span></span><span class="tt">${esc(p.t)}</span><span class="ic" style="font-weight:600;font-size:11.5px">${esc(fmt(p.data))}</span></button>`}
+
+const atr=p=>!!p.data&&p.data<hoje()&&p.et<5;
+const medi=a=>{a=a.filter(v=>isFinite(v)).sort((x,y)=>x-y);if(!a.length)return null;const h=a.length>>1;return a.length%2?a[h]:(a[h-1]+a[h])/2};
+function legCheck(p){const l=(p.leg||'').trim(),g=(p.gancho||'').trim();if(!l&&!g&&!(p.hash||'').trim())return '';
+ const l1=l.split('\n')[0].trim(),nh=(((p.hash||'')+' '+l).match(/#[\p{L}\p{N}_]+/gu)||[]).length,cta=/(salv|coment|compartilh|manda pr|marca (a|o|um|uma|quem)|link na bio|me segue|segue pra|me conta|me diz|envia pr|responde|vota|qual (vc|você)|e (vc|você)\?)/i.test(l);
+ const gw=g?g.split(/\s+/).filter(Boolean).length:0,gs=(g.replace(/[.!?…]+$/,'').match(/[.!?]+\s/g)||[]).length;
+ const it=[
+  [cta,'Chamada pra ação',cta?'tem':l?'faltando: peça pra salvar, comentar ou mandar pra alguém':'faltando: a legenda ainda está vazia'],
+  !g?[false,'Gancho','faltando: escreva a frase dos 3 primeiros segundos']:gw>12||g.length>80?[false,'Gancho',gw+' palavras; corte pra até 10 ou 12, que dá pra falar em 3 segundos']:gs>0?[false,'Gancho','tem mais de uma frase; deixe uma ideia só']:[true,'Gancho','curto e claro ('+gw+(gw===1?' palavra)':' palavras)')],
+  ...(l?[[l1.length<=125,'Primeira linha da legenda',l1.length<=125?'curta, aparece inteira':l1.length+' caracteres; o Instagram corta em uns 125']]:[]),
+  [nh>=3&&nh<=5,'Hashtags',nh+(nh===1?' usada':' usadas')+(nh>=3&&nh<=5?'':nh<3?' (use de 3 a 5)':' (o ideal hoje é de 3 a 5; tire '+(nh-5)+')')]],f=it.filter(x=>!x[0]);
+ return `<div class="rev" style="margin-top:12px"><b>Checagem do gancho e da legenda</b> <span class="tag" style="${f.length?'background:var(--org);color:#fff':''}">${f.length?f.length+' pra ajustar':'tudo certo ✓'}</span>${f.length?`<p class="small" style="margin:4px 0 0"><b style="color:var(--org)">Falta:</b> ${esc(f.map(x=>x[1].toLowerCase()).join(', '))}</p>`:''}${it.map(([ok,n,t])=>`<div class="small" style="margin-top:4px">${ok?'✓':'○'} <b style="color:var(--ink)">${n}:</b> ${esc(t)}</div>`).join('')}</div>`}
+function perfHtml(p){if(!nv(p,'alc'))return '';const all=comVw(),out=all.filter(x=>x.id!==p.id);
+ if(out.length<2)return '<p class="small" style="margin:10px 0 0">Anote os números de mais 2 posts para comparar este com a sua mediana.</p>';
+ const rt=k=>x=>{const v=nv(x,k);return v==null?null:v/nv(x,'alc')*100};
+ const L=[['Visualizações',x=>nv(x,'alc'),0,'alc'],['Curtidas',rt('curt'),1,'curt'],['Salvamentos',rt('salv'),1,'salv'],['Compartilhamentos',rt('comp'),1,'comp'],['Engajamento total',engR,1]];
+ const pos=[...all].sort((a,b)=>nv(b,'alc')-nv(a,'alc')).findIndex(x=>x.id===p.id)+1;
+ const f1=x=>x.toFixed(1).replace('.',','),fm=(x,pc)=>pc?f1(x)+'%':Math.round(x).toLocaleString('pt-BR');
+ const rows=L.map(([n,f,pc,k])=>{const v=f(p),md=medn(out.map(f)),d=v==null||!md?null:Math.round((v-md)/md*100),mx=Math.max(v||0,md||0)||1,ab=k&&pc&&v!=null?nv(p,k).toLocaleString('pt-BR')+' · ':'';
+  return {n,d,v,h:`<div class="pf"><span>${n}${pc?' <small style="display:inline">(a cada 100 views)</small>':''}</span><b style="color:${d==null?'var(--mute)':d>=0?'#1f9d63':'var(--org)'}">${d==null?'—':(d>=0?'↑ ':'↓ ')+Math.abs(d)+'%'}</b><i><em style="width:${(v||0)/mx*100}%"></em></i><i class="md"><em style="width:${(md||0)/mx*100}%"></em></i><small>${v==null?'não anotado neste post':ab+fm(v,pc)} · sua mediana ${md==null?'—':fm(md,pc)}</small></div>`}});
+ const vd=rows[0].d,q=rows[4].d!=null?rows[4].d:rows[1].d,worst=rows.slice(1).filter(x=>x.d!=null).sort((a,b)=>a.d-b.d)[0];
+ const nivel=x=>x==null?['sem dado','']:x<-10?['abaixo da mediana','color:var(--org)']:x>10?['acima da mediana','color:#1f9d63']:['na mediana',''];
+ const ar=nivel(vd),qr=nivel(q);
+ const ver=vd!=null&&q!=null?(vd<-10&&q>10?['🎯 Funcionou pra quem viu','Pouca gente viu, mas quem viu reagiu mais que o seu normal. O conteúdo é bom: o que travou foi o alcance (gancho, capa, horário ou áudio).']:vd>10&&q<-10?['📣 Chegou longe, prendeu menos','Muita gente viu, mas reagiu menos que o normal. O começo atraiu; o resto não entregou o que o gancho prometeu.']:vd>10&&q>10?['🚀 Bom nos dois','Alcance e qualidade acima da sua mediana. Repita a fórmula.']:vd<-10&&q<-10?['🔧 Abaixo nos dois','Menos gente viu e quem viu reagiu menos. Mude o gancho e a ideia, não só o horário.']:['➖ Dentro do seu normal','Nada muito fora da curva neste post.']):null;
+ const dica=vd!=null&&vd<-15?['Teste um gancho mais forte','As visualizações ficaram '+Math.abs(vd)+'% abaixo da sua mediana: o começo talvez não segurou quem estava rolando.']:worst&&worst.d<-15?({Salvamentos:['Dê um motivo pra salvar','Salvamentos '+Math.abs(worst.d)+'% abaixo da mediana. Termine com "salva pra fazer depois" ou entregue algo que dá pra consultar de novo.'],Compartilhamentos:['Pense em quem vai receber','Compartilhamentos '+Math.abs(worst.d)+'% abaixo da mediana. Feche com "manda pra amiga que…".'],Curtidas:['Teste outra capa e outro gancho','Curtidas por view '+Math.abs(worst.d)+'% abaixo da mediana: quem viu não reagiu muito.'],'Engajamento total':['Puxe conversa','Engajamento '+Math.abs(worst.d)+'% abaixo da mediana. Faça uma pergunta direta na legenda e responda na primeira hora.']}[worst.n]):['Repita a fórmula','Este post ficou igual ou acima da sua mediana. Anote o que fez diferente e repita.'];
+ const C=p.corr,lb=vd==null||Math.abs(vd)<=5?['na sua mediana','']:vd<0?['abaixo da mediana','background:var(--org);color:#fff']:['acima da mediana','background:#1f9d63;color:#fff'];
+ const corr=C?`<b>🎯 ${esc(C.correcao)}</b><br><span class="fonte ${C.fonte==='palpite'?'palpite':'dados'}">${C.fonte==='palpite'?'🧪 palpite pra testar':'📊 vem dos seus dados'}</span><p class="small" style="margin:6px 0 0">${esc(C.como)}</p>${C.base?`<p class="small" style="margin:4px 0 0"><i>Base: ${esc(C.base)}</i></p>`:''}<p class="small" style="margin:4px 0 0">Do Claude, em ${esc(fmt(C.d))}.</p>`:`<b>🎯 ${esc(dica[0])}</b><br><span class="fonte dados">📊 vem dos seus dados</span><p class="small" style="margin:6px 0 0">${esc(dica[1])}</p>`;
+ return `<div class="ai"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><b>Análise deste post</b><span class="tag" style="${lb[1]}">${pos}º de ${all.length} em views · ${lb[0]}</span></div><p class="small" style="margin:4px 0 0">Comparado com a <b>mediana</b> dos seus outros ${out.length} posts (o seu post típico, não o melhor). Barra colorida: este post; clara: sua mediana.</p>${rows.map(x=>x.h).join('')}
+ <div class="split"><div><b>Alcance</b><span>quantos viram</span><br><b style="${ar[1]}">${ar[0]}</b></div><div><b>Qualidade</b><span>reação de quem viu</span><br><b style="${qr[1]}">${qr[0]}</b></div></div>
+ ${ver?`<div class="rev"><b>${esc(ver[0])}</b><p class="small" style="margin:2px 0 0">${esc(ver[1])}</p></div>`:''}
+ <div class="duo"><div><b class="small" style="display:block;margin-bottom:4px;color:var(--mute)">CORREÇÃO PRINCIPAL</b>${corr}${SAMPLE?`<div class="chips" style="margin-top:8px"><button class="btn sm" data-corr="1" ${UI.busy?'disabled':''}>${UI.busy&&UI.cpw==='corr'?'Pensando…':C?'✨ Pedir outra':'✨ Pedir ao Claude'}</button></div>`:''}</div>${hooksTop(p)}</div>
+ ${SAMPLE&&((vd!=null&&vd<-15)||(worst&&worst.d<-15))?`<div class="rev"><div class="chips"><button class="btn sm" data-cpf="gancho" ${UI.busy?'disabled':''}>🎣 Escrever ganchos novos</button><button class="btn sm" data-cpf="leg" ${UI.busy?'disabled':''}>📝 Reescrever legenda</button></div>${UI.busy&&UI.cpw&&UI.cpw!=='corr'?'<p class="small" style="margin:6px 0 0">Pensando…</p>':''}${cpHtml('gancho','perf')}${cpHtml('leg','perf')}<p class="small" style="margin:6px 0 0">Guarde pro próximo post parecido, ou use se for repostar.</p></div>`:''}</div>`}
+function ritmoHtml(){const pp=posts().filter(p=>p.et===5&&p.data);
+ const wk=k=>{const x=pd(k);x.setDate(x.getDate()-((x.getDay()+6)%7));return key(x)},sem=new Set(pp.map(p=>wk(p.data))),t=new Date();
+ const ws=[...Array(8)].map((_,i)=>{const d=new Date(t);d.setDate(t.getDate()-7*i);return wk(key(d))}),nOk=ws.filter(w=>sem.has(w)).length,pct=Math.round(nOk/8*100);
+ const com=pp.filter(p=>p.met&&+p.met.alc),dias=[1,2,3,4,5,6,0].map(w=>{const a=com.filter(p=>pd(p.data).getDay()===w);return [w,a.length?Math.round(a.reduce((s,p)=>s+ +p.met.alc,0)/a.length):0,a.length]}),mx=Math.max(1,...dias.map(x=>x[1])),best=dias.filter(x=>x[2]).sort((a,b)=>b[1]-a[1])[0];
+ const pc=cfg().pilares.map(x=>[x,posts().filter(p=>p.pilar===x.n).length]).filter(x=>x[1]),tot=pc.reduce((s,x)=>s+x[1],0);
+ return `<section class="card"><h2>Ritmo de postagem</h2>
+ <div style="display:flex;align-items:center;gap:14px"><div class="ring" style="--p:${pct}" role="img" aria-label="Constância ${pct}%"><b>${pct}%</b></div><div><b>Constância</b><p class="small" style="margin:0">Você postou em ${nOk} das últimas 8 semanas.${pct<75?' Mire em pelo menos 1 post por semana.':' Mandou bem! 💗'}</p></div></div>
+ <h3 style="margin-top:16px">Melhor dia pra postar</h3>${com.length<3?'<p class="small" style="margin:0">Anote as visualizações de pelo menos 3 posts publicados para descobrir.</p>':`<p class="small" style="margin:0 0 6px">Média de visualizações pelo dia em que o post saiu.${best?' Seu melhor: <b>'+WD[best[0]]+'</b>.':''}</p><div class="bars">${dias.map(([w,v,n])=>`<div title="${n} posts, média ${v}"><span class="bw"><i class="${best&&w===best[0]?'best':''}" style="height:${n?Math.max(6,v/mx*100):3}%"></i></span><small>${WD[w]}</small></div>`).join('')}</div>`}
+ ${tot?`<h3 style="margin-top:16px">Equilíbrio dos pilares</h3><p class="small" style="margin:0">Todos os posts, na fila e postados.</p><div class="pbar">${pc.map(([x,n])=>`<span style="flex:${n};background:${esc(x.c)}"></span>`).join('')}</div><div class="legend">${pc.map(([x,n])=>`<span><i class="dot" style="background:${esc(x.c)}"></i>${esc(x.n)} ${Math.round(n/tot*100)}%</span>`).join('')}</div>`:''}
+ </section>`}
+const DK=p=>p.data||(p.et===5?'0000':'9999');
+function semanaHtml(){const t=new Date(),d7=new Date(t);d7.setDate(t.getDate()-6);const k7=key(d7),hj=hoje(),d14=new Date(t);d14.setDate(t.getDate()-13);const k14=key(d14);
+ const em=(a,b)=>posts().filter(p=>p.et===5&&p.data&&p.data>=a&&p.data<=b);const A=em(k7,hj),B=em(k14,key(new Date(d7.getTime()-864e5)));
+ const vw=L=>L.reduce((s,p)=>s+(+(p.met||{}).alc||0),0),eng=L=>{const c=L.filter(p=>p.met&&+p.met.alc);return c.length?c.reduce((s,p)=>s+['curt','com','salv','comp'].reduce((x,k)=>x+(+p.met[k]||0),0)/ +p.met.alc*100,0)/c.length:null};
+ const ns=Object.values(S.nums).sort((a,b)=>a.d.localeCompare(b.d)),ult=ns[ns.length-1],ant=[...ns].reverse().find(n=>n.d<k7)||ns.find(n=>n.d>=k7&&ult&&n.d<ult.d);const seg=ult&&ant&&ant!==ult?ult.seg-ant.seg:null;
+ const dif=(a,b)=>b?`<i style="color:${a>=b?'#1f9d63':'var(--org)'}">${a>=b?'↑':'↓'} ${Math.abs(Math.round((a-b)/b*100))}% vs. sem. passada</i>`:'';
+ const e=eng(A),vA=vw(A);
+ return `<section style="margin:0 0 6px"><div class="wkh"><b>Resumo da semana</b><span class="small">${esc(fmt(k7))} a ${esc(fmt(hj))}</span></div><div class="wk">
+ <div><b>${A.length}</b><span>posts feitos</span><br>${dif(A.length,B.length)}</div>
+ <div><b>${vA?vA.toLocaleString('pt-BR'):'—'}</b><span>visualizações</span><br>${vA?dif(vA,vw(B)):A.length?'<i class="small">anote nos posts</i>':''}</div>
+ <div><b>${e==null?'—':e.toFixed(1).replace('.',',')+'%'}</b><span>engajamento médio</span></div>
+ <div><b>${seg==null?'—':(seg>=0?'+':'')+seg}</b><span>seguidores ganhos</span>${seg==null?'<br><i class="small">anote em Números</i>':''}</div></div></section>`}
+function parecidos(p){const L=Object.values(S.posts).filter(x=>x.id!==p.id&&((p.pilar&&x.pilar===p.pilar)||x.fmt===p.fmt)).sort((a,b)=>(b.et===5)-(a.et===5)||(+(b.met||{}).alc||0)-(+(a.met||{}).alc||0)||DK(b).localeCompare(DK(a))).slice(0,4);
+ if(!L.length)return '';
+ return `<h3 style="margin-top:16px">Posts parecidos</h3><p class="small" style="margin:0 0 6px">Mesmo pilar ou formato. Compare o que funcionou.</p><div class="list">${L.map(x=>`<button class="row" data-open="${esc(x.id)}"><span class="sw" style="background:${pil(x.pilar).c}"></span><span class="m"><b>${esc(x.t)}</b><small>${esc((FMT[x.fmt]||FMT.reels)[1])} · ${esc(x.pilar||'sem pilar')} · ${x.et===5?(+(x.met||{}).alc?(+x.met.alc).toLocaleString('pt-BR')+' visualizações':'postado'):esc(ETAPAS[x.et])}</small>${x.gancho?`<small>🎣 ${esc(x.gancho)}</small>`:''}</span></button>`).join('')}</div>`}
+const CPN={brief:'brief',gancho:'ganchos',rot:'roteiro',leg:'legenda',tk:'takes'};
+const aiBtn=(c,lb)=>SAMPLE?`<button class="chip aib" data-cp="${c}" ${UI.busy?'disabled':''}>${UI.busy&&UI.cpw===c?'Pensando…':'✨ '+(lb||'Escrever')}</button>`:'';
+function cpHtml(c,at){const r=UI.cp,p=S.posts[UI.open];if(!r||!p||r.id!==p.id||r.c!==c||(r.at||'')!==(at||''))return '';
+ const o=arr(r.opts);if(!o.length)return '';
+ if(c==='tk')return `<div class="cp"><span class="small">Takes sugeridos:</span><ol style="margin:4px 0;padding-left:20px">${o.map(t=>`<li>${esc(t)}</li>`).join('')}</ol><button class="opt" data-cpuse="all">+ Adicionar todos na lista</button></div>`;
+ if(c==='brief')return `<div class="cp"><span class="small">Toque para usar:</span>${o.map((x,i)=>`<button class="opt" data-cpuse="${i}">🎯 ${esc(x&&x.obj)} · 👥 ${esc(x&&x.pub)}</button>`).join('')}</div>`;
+ return `<div class="cp"><span class="small">${at==='perf'?'Toque para copiar':'Toque para usar'+(c==='rot'?'':' uma')}:</span>${o.map((x,i)=>`<button class="opt" data-cpuse="${i}" style="white-space:pre-wrap">${c==='gancho'?'🎣 ':c==='leg'?'📝 ':''}${esc(x)}</button>`).join('')}</div>`}
+const OBJS=['Alcançar gente nova','Ser salvo','Ser compartilhado','Gerar comentários','Ganhar seguidores','Publi / vender'];
+async function pedirCampo(c,at){const p=S.posts[UI.open];if(!p||!SAMPLE||UI.busy)return;flush();UI.busy=true;UI.cpw=c;render();
+ const ctx=`Ideia: ${p.t}\nFormato: ${(FMT[p.fmt]||FMT.reels)[1]}\nPilar: ${p.pilar||'—'}\nObjetivo: ${p.obj||'—'}\nPra quem é: ${p.pub||'—'}\nGancho: ${p.gancho||'—'}\nRoteiro: ${p.rot||'—'}\nLegenda: ${p.leg||'—'}\nAnotações: ${p.nota||'—'}${estTxt(p)}`;
+ const mel=at==='perf'?'Este post foi pior que o normal dela. Escreva versões novas, bem diferentes da atual.':'';
+ const pedido={brief:`Sugira 2 opções de brief. Responda só com JSON: {"opts":[2 objetos {"obj":"exatamente um destes: ${OBJS.join(', ')}","pub":"pra quem é o post, em até 8 palavras"}]}`,
+  gancho:`${p.gancho?'Melhore o gancho atual':'Escreva ganchos'} para os 3 primeiros segundos, curtos (até 10 palavras) e falados, pensando no objetivo e no público. Use 4 estratégias diferentes: pergunta, expectativa x realidade, número ou lista, frase de impacto. ${mel} Responda só com JSON: {"opts":[4 ganchos diferentes]}`,
+  rot:`${p.rot?'Melhore o roteiro atual, mantendo a ideia':'Escreva um roteiro'} cena a cena, de 4 a 7 cenas, começando pelo gancho e terminando com uma chamada. Em cada cena separe o que aparece, o que ela fala e o texto na tela. Responda só com JSON: {"opts":[{"cenas":[{"mostra":"o que aparece","fala":"o que ela fala, ou — se não tiver fala","tela":"texto na tela, ou — se não tiver"}]}]}`,
+  leg:`${p.leg?'Reescreva a legenda':'Escreva a legenda'}: primeira linha curta que prende, no máximo 4 frases, chamada pra salvar, comentar ou mandar pra alguém no fim, no máximo 2 emojis, sem hashtags. ${mel} Responda só com JSON: {"opts":[2 legendas diferentes]}`,
+  tk:`Liste os takes para gravar este post, na ordem, curtos e práticos (o que filmar e de que ângulo). Responda só com JSON: {"opts":[4 a 7 takes]}`}[c];
+ try{const r=await SAMPLE.json(`${BIA()}\n${ctx}\n\n${pedido}`,{modelTier:'quick'});let o=arr(r&&r.opts);if(c==='rot')o=o.map(x=>x&&typeof x==='object'?arr(x.cenas).map((z,i)=>`${i+1}. 🎥 ${z&&z.mostra||'—'}\n   🗣 ${z&&z.fala||'—'}\n   🔤 ${z&&z.tela||'—'}`).join('\n'):String(x||'')).filter(Boolean);UI.cp={id:p.id,c,at:at||'',opts:o};if(!UI.cp.opts.length)toast('Não veio nada, tenta de novo')}catch(e){errAI(e)}
+ UI.busy=false;UI.cpw=null;render()}
+function temasHtml(){const T=cfg().temas;
+ return `<section class="card" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">✨ Temas do momento</h2>${SAMPLE?`<button class="btn sm" data-temas="1" ${UI.busy?'disabled':''}>${UI.busy&&UI.cpw==='temas'?'Pensando…':T?'Gerar outros':'Gerar temas'}</button>`:''}</div>
+ <p class="small" style="margin:6px 0 0">${SAMPLE?'O Claude não vê o Instagram ao vivo: ele sugere temas da época do ano, de datas que vêm aí e dos seus pilares. Confira o áudio em alta no próprio app antes de gravar.':'Abra o app pelo claude.ai e permita a ajuda do Claude para gerar temas.'}</p>
+ ${T?`<p class="small" style="margin:6px 0 0">Gerados em ${esc(fmt(T.d))}</p><div class="list" style="margin-top:8px">${arr(T.it).map((x,i)=>`<div class="row" style="cursor:default"><span class="sw" style="background:${pil(x&&x.pilar).c}"></span><span class="m"><b>${esc(x&&x.t)}</b><small>${esc(x&&x.porque)}${x&&x.fmt?' · '+esc(x.fmt):''}</small></span>${x&&x.ok?'<span class="tag">na fila ✓</span>':`<button class="btn sm" data-tema="${i}">Salvar como ideia</button>`}</div>`).join('')}</div>`:''}</section>`}
+async function pedirTemas(){if(!SAMPLE||UI.busy)return;UI.busy=true;UI.cpw='temas';render();
+ try{const r=await SAMPLE.json(`${BIA()}\nHoje é ${hoje()}. Pilares do perfil: ${cfg().pilares.map(p=>p.n).join(', ')}.\nSugira 6 temas de post que fazem sentido agora: época do ano, datas e eventos das próximas semanas, assuntos sazonais do nicho dela (dança, viagens, livros, looks). Não invente trends específicas nem áudios virais. Não sugira reviver fotos ou vídeos antigos.\nResponda só com JSON: {"it":[6 objetos {"t":"título curto do post","porque":"por que é do momento, em uma frase","fmt":"reels, carrossel, foto ou stories","pilar":"um dos pilares"}]}`,{modelTier:'default'});
+  if(r&&arr(r.it).length)await putCfg({temas:{d:hoje(),it:arr(r.it).slice(0,8)}})}catch(e){errAI(e)}
+ UI.busy=false;UI.cpw=null;render()}
+const nv=(x,k)=>{const v=(x&&x.met||{})[k];return v===''||v==null||!isFinite(+v)?null:+v};
+const medn=a=>{a=a.filter(v=>v!=null&&Number.isFinite(v)).sort((x,y)=>x-y);if(!a.length)return null;const h=a.length>>1;return a.length%2?a[h]:(a[h-1]+a[h])/2};
+const engR=x=>{const ks=['curt','com','salv','comp'].map(k=>nv(x,k));if(ks.every(v=>v==null)||!nv(x,'alc'))return null;return ks.reduce((s,v)=>s+(v||0),0)/nv(x,'alc')*100};
+const comVw=()=>Object.values(S.posts).filter(x=>x.et===5&&nv(x,'alc'));
+const topPosts=n=>comVw().sort((a,b)=>nv(b,'alc')-nv(a,'alc')).slice(0,n);
+const vezes=r=>r>=1.8||r<=1/1.8?(Math.round((r>=1?r:1/r)*10)/10).toString().replace('.',',')+'x '+(r>=1?'maior':'menor'):Math.round(Math.abs(r-1)*100)+'% '+(r>=1?'maior':'menor');
+function etapaInfo(ps){const f=ps.filter(p=>p.et<5),n=i=>f.filter(p=>p.et===i).length,at=f.filter(atr);
+ const pl=(x,a,b)=>x+' '+(x===1?a:b);
+ const it=[[n(2),pl(n(2),'pronto pra gravar','prontos pra gravar')],[at.length,`<span class="w">${pl(at.length,'atrasado','atrasados')}</span>`],[n(1),pl(n(1),'no roteiro','no roteiro')],[n(3),pl(n(3),'pra editar','pra editar')],[n(4),pl(n(4),'agendado','agendados')],[n(0),pl(n(0),'ideia','ideias')]].filter(x=>x[0]).map(x=>x[1]);
+ return `<p class="cnt">${it.length?it.join(', '):'Nada na fila ainda.'}</p>${at.length&&UI.vis!=='mes'?`<div class="latew"><span class="small" style="color:var(--org);font-weight:800">Atrasados:</span>${at.map(p=>`<button class="mini late" data-open="${esc(p.id)}" style="background:${ETC[p.et]}">${esc(p.t)}</button>`).join('')}</div>`:''}<div class="etleg" aria-label="Cores das etapas">${ETAPAS.map((e,i)=>`<span><i style="background:${ETC[i]}"></i>${e}</span>`).join('')}<span><i style="background:transparent;outline:2px solid var(--org)"></i>atrasado</span></div>`}
+function mudouHtml(){const t=new Date(),dk=n=>{const d=new Date(t);d.setDate(t.getDate()-n);return key(d)},k7=dk(6),k14=dk(13),k30=dk(29);
+ const pp=comVw().filter(p=>UI.conta==='todas'||p.conta===UI.conta),avg=a=>{a=a.filter(v=>v!=null);return a.length?a.reduce((s,v)=>s+v,0)/a.length:null};
+ const L=[];
+ const rec=pp.filter(p=>(p.data||'')>=k30),tk=rec.filter(p=>p.rede==='tiktok'),ig=rec.filter(p=>p.rede!=='tiktok');
+ if(tk.length&&ig.length){const a=avg(tk.map(engR)),b=avg(ig.map(engR));if(a&&b&&Math.abs(a/b-1)>=.2)L.push(['📱',`No ${a>b?'TikTok':'Instagram'} o engajamento está ${vezes(a>b?a/b:b/a)} que no ${a>b?'Instagram':'TikTok'}`,`Posts dos últimos 30 dias: ${tk.length} no TikTok, ${ig.length} no Instagram.`])}
+ const A=pp.filter(p=>p.data&&p.data>=k7),O=pp.filter(p=>!A.includes(p));
+ if(A.length&&O.length>=2){const rv=medn(A.map(p=>nv(p,'alc')))/medn(O.map(p=>nv(p,'alc'))),ea=medn(A.map(engR)),eo=medn(O.map(engR)),re=ea&&eo?ea/eo:1;
+  if(Math.abs(rv-1)>=Math.abs(re-1)&&Math.abs(rv-1)>=.15)L.push([rv>1?'🚀':'📉',`Seus posts desta semana tiveram visualizações ${vezes(rv)} que o seu normal`,`Comparado com a mediana dos seus outros ${O.length} posts.`]);
+  else if(Math.abs(re-1)>=.15)L.push([re>1?'💗':'📉',`O engajamento desta semana está ${vezes(re)} que o seu normal`,`Curtidas, comentários, salvos e compartilhamentos por visualização, contra a mediana dos seus outros posts.`])}
+ const ns=Object.values(S.nums).sort((a,b)=>a.d.localeCompare(b.d)),seg=(a,b)=>{const x=[...ns].reverse().find(n=>n.d<=b&&n.d>=a),y=[...ns].reverse().find(n=>n.d<a);return x&&y?x.seg-y.seg:null},g1=seg(k7,hoje()),g0=seg(k14,dk(7));
+ const yv=[...ns].reverse().find(n=>n.d<k7);if(g1!=null)L.push(['👥',`Você ${g1>=0?'ganhou +'+g1:'perdeu '+Math.abs(g1)} seguidores ${yv&&yv.d>=k14?'nesta semana':'desde '+fmt(yv.d)}${g0!=null&&yv.d>=k14?` (na anterior: ${g0>=0?'+':''}${g0})`:''}`,'Pelos números que você anotou em Números.'+(yv&&yv.d<k14?' Anote toda semana pra ver a mudança semana a semana.':'')]);
+ const fila=posts(),mov=fila.filter(p=>p.etd&&p.etd>=k7&&p.et>0).length,nov=fila.filter(p=>p.d0&&p.d0>=k7).length,pst=fila.filter(p=>p.et===5&&p.data&&p.data>=k7).length;
+ const prod=[pst?pst+(pst>1?' posts publicados':' post publicado'):'',mov?mov+(mov>1?' posts andaram de etapa':' post andou de etapa'):'',nov?nov+(nov>1?' ideias novas na fila':' ideia nova na fila'):''].filter(Boolean);
+ if(!L.length)L.push(['✨',prod.length?'Nesta semana: '+prod.join(', '):'Semana calma por aqui',pp.length<3?'Anote visualizações e curtidas dos posts publicados pra eu comparar com o seu normal.':'Ainda sem números novos desta semana pra comparar. Anote os números quando postar.']);
+ else if(prod.length)L[0][2]+=' · Nesta semana: '+prod.join(', ')+'.';
+ const [e,f,sub]=L[0];
+ return `<div class="mudou" role="status"><span class="e" aria-hidden="true">${e}</span><div><b>${esc(f)}</b><span class="small">${esc(sub)}</span></div></div>`}
+const TRSUG=['#poledance','#dancinha','#fisioterapia','#educacaofisica','#rotinadeestudos','#viagem','#leitura','#lookdodia'];
+const trTag=x=>'#'+String(x||'').replace(/^#+/,'').replace(/\s+/g,'').toLowerCase().slice(0,40);
+function trendHtml(){const T=Object.assign({tags:[],it:{}},cfg().trend),tags=arr(T.tags),it=T.it||{},sug=TRSUG.filter(x=>!tags.includes(x));
+ return `<section class="card" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">📈 Tendências que eu acompanho</h2>${SAMPLE&&tags.length?`<button class="btn sm" data-trend="1" ${UI.busy?'disabled':''}>${UI.busy&&UI.cpw==='trend'?'Pensando…':tags.some(x=>!it[x])?'✨ Analisar':'✨ Analisar de novo'}</button>`:''}</div>
+ <p class="small" style="margin:6px 0 0">Escolha as hashtags e temas que quer acompanhar. Pra cada um, o Claude diz por que combina com você e sugere um ângulo. Ele não vê o Instagram ao vivo: confira no app se a hashtag está movimentada.</p>
+ <form id="ftr" style="display:flex;gap:6px;margin-top:8px"><input id="tr-t" placeholder="#poledance" aria-label="Hashtag pra acompanhar" style="flex:1;min-width:0"><button class="btn sm" style="flex:none">Adicionar</button></form>
+ ${sug.length?`<div class="chips" style="margin-top:6px">${sug.slice(0,6).map(x=>`<button class="chip" data-trsug="${esc(x)}" style="min-height:30px;padding:3px 10px">+ ${esc(x)}</button>`).join('')}</div>`:''}
+ ${tags.length?`<div style="margin-top:8px">${tags.map(x=>{const a=it[x];return `<div class="trrow"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${esc(x)}</b><button class="chip" data-trdel="${esc(x)}" style="min-height:28px;padding:2px 9px" aria-label="Parar de acompanhar ${esc(x)}">×</button></div>${a?`<p class="small" style="margin:4px 0 0"><b style="color:var(--ink)">Por que combina:</b> ${esc(a.porque)}</p><p class="small" style="margin:2px 0 0"><b style="color:var(--ink)">Ângulo:</b> ${esc(a.angulo)}</p><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap"><span class="small">💡 ${esc(a.t)}${a.fmt?' · '+esc(a.fmt):''}</span>${a.ok?'<span class="tag">na fila ✓</span>':`<button class="btn sm" data-trsave="${esc(x)}">Salvar como ideia</button>`}</div>`:`<p class="small" style="margin:4px 0 0">${SAMPLE?'Toque em ✨ Analisar pra ver por que combina com você.':'Abra pelo claude.ai pra o Claude analisar.'}</p>`}</div>`}).join('')}</div>`:'<p class="small" style="margin:8px 0 0">Nenhuma hashtag ainda. Toque numa sugestão ou escreva a sua.</p>'}
+ </section>`}
+async function pedirTrend(){const T=Object.assign({tags:[],it:{}},cfg().trend),tags=arr(T.tags).slice(0,12);if(!SAMPLE||UI.busy||!tags.length)return;UI.busy=true;UI.cpw='trend';render();
+ try{const top=topPosts(5).map(p=>p.t);
+  const r=await SAMPLE.json(`${BIA()}\nPilares do perfil: ${cfg().pilares.map(p=>p.n).join(', ')}.\nPosts dela que mais tiveram visualizações: ${JSON.stringify(top)}.\nHoje é ${hoje()}.\nEla acompanha estas hashtags/temas: ${JSON.stringify(tags)}.\nPra cada um, diga por que combina com ela (ligando com os pilares ou com o que já funcionou) e sugira um ângulo próprio dela, que não seja copiar o que todo mundo faz. Não invente números nem trends específicas. Não sugira reviver fotos ou vídeos antigos.\nResponda só com JSON: {"it":[um objeto por hashtag {"tag":"a hashtag exatamente como veio","porque":"1 frase","angulo":"1 frase","t":"título curto de post","fmt":"reels, carrossel, foto ou stories","pilar":"um dos pilares"}]}`,{modelTier:'default'});
+  const it=Object.assign({},T.it);arr(r&&r.it).forEach(x=>{const k=trTag(x&&x.tag);if(tags.includes(k))it[k]={porque:String(x.porque||''),angulo:String(x.angulo||''),t:String(x.t||k).slice(0,90),fmt:String(x.fmt||''),pilar:String(x.pilar||''),d:hoje()}});
+  await putCfg({trend:{tags:arr((cfg().trend||{}).tags),it}})}catch(e){errAI(e)}
+ UI.busy=false;UI.cpw=null;render()}
+async function pedirCorr(){const p=S.posts[UI.open];if(!p||!SAMPLE||UI.busy)return;flush();UI.busy=true;UI.cpw='corr';render();
+ try{const out=comVw().filter(x=>x.id!==p.id),K=[['alc','visualizacoes'],['curt','curtidas'],['com','comentarios'],['salv','salvos'],['comp','compartilhamentos']];
+  const meu={},med={};K.forEach(([k,n])=>{meu[n]=nv(p,k);med[n]=medn(out.map(x=>nv(x,k)))});
+  const top=topPosts(3).map(x=>({titulo:x.t,gancho:x.gancho||'',primeira_linha_legenda:(x.leg||'').split('\n')[0],visualizacoes:nv(x,'alc')}));
+  const r=await SAMPLE.json(`${BIA()}\nDê UMA correção principal para o próximo post parecido com este: a mudança mais importante, só uma. Compare com a MEDIANA dela, não com o melhor post. Diga se a correção vem dos dados (os números abaixo mostram o problema com clareza; cite o número) ou se é um palpite pra testar (faltam números, a diferença é pequena ou o problema não aparece nos números). Não invente números.\nPost: ${JSON.stringify({titulo:p.t,formato:(FMT[p.fmt]||FMT.reels)[1],pilar:p.pilar||'',gancho:p.gancho||'',legenda:p.leg||'',hashtags:p.hash||'',turbinado:!!p.turb})}\nNúmeros deste post: ${JSON.stringify(meu)}\nMediana dos outros ${out.length} posts dela: ${JSON.stringify(med)}\nOs 3 posts dela com mais visualizações: ${JSON.stringify(top)}\nResponda só com JSON: {"correcao":"a correção no imperativo, até 8 palavras","como":"como aplicar, 1 ou 2 frases","fonte":"dados ou palpite","base":"o número ou o motivo que sustenta, 1 frase"}`,{modelTier:'default'});
+  if(r&&r.correcao)upd({corr:{d:hoje(),correcao:String(r.correcao),como:String(r.como||''),fonte:/palpite/i.test(r.fonte||'')?'palpite':'dados',base:String(r.base||'')}});else toast('Não veio nada, tenta de novo')}catch(e){errAI(e)}
+ UI.busy=false;UI.cpw=null;render()}
+function hooksTop(p){const T=topPosts(3);if(!T.length)return '';
+ return `<div><b>🏆 Ganchos dos seus 3 melhores posts</b>${T.map((x,i)=>{const g=x.gancho||(x.leg||'').split('\n')[0].trim();return `<div class="hk">${i+1}. ${g?'🎣 '+esc(g):'<span style="color:var(--mute)">sem gancho anotado</span>'}<small>${esc(x.t)} · ${nv(x,'alc').toLocaleString('pt-BR')} visualizações${x.id===p.id?' · é este post':''}</small></div>`}).join('')}${T.some(x=>!x.gancho)?'<p class="small" style="margin:6px 0 0">Anote o gancho nesses posts pra comparar melhor.</p>':''}</div>`}
+const MUS_ET=['Ainda não comecei','Aprendendo','Pondo personalidade','Pronta pra gravar','Postada'];
+const MUS_C=['#7c5cd6','#b86e00','#d63a73','#2f6fe0','#1f9d63'];
+const PASSO_M=['Hoje: escute a música algumas vezes e assista a coreografia inteira, sem tentar ainda.','Hoje: aprenda mais um pedaço da coreografia. Só a sequência, sem se cobrar no estilo.','Hoje: dance inteira e brinque com o seu jeito: expressão, cabelo, pausas, um movimento seu.','Hoje: escolha o lugar e o look e grave. Uma música, um vídeo.','Já foi! Se der vontade, dance de novo só por diversão.'];
+const spUrl=m=>/^https:\/\/open\.spotify\.com\//.test(m.sp||'')?m.sp:'https://open.spotify.com/search/'+encodeURIComponent([m.nome,m.artista].filter(Boolean).join(' '));
+const spBtn=(m,st)=>`<a class="btn sm" href="${esc(spUrl(m))}" target="_blank" rel="noopener" style="text-decoration:none;${st||''}">▶ Ouvir no Spotify</a>`;
+const lookHtml=m=>m.look?`<div style="margin-top:8px;padding:8px 10px;border-radius:12px;background:light-dark(#fff3f8,#ffffff0d);border:1px solid var(--line)"><span style="font-size:13.5px">👗 <b>Look:</b> ${esc(m.look)}</span>${m.alt?`<span class="small" style="display:block;margin-top:3px">🔄 Se não curtir: ${esc(m.alt)}</span>`:''}</div>`:'';
+function vMusicas(){const L=Object.values(S.musicas).sort((a,b)=>((a.et||0)===4)-((b.et||0)===4)||(b.et||0)-(a.et||0)||String(a.nome||'').localeCompare(String(b.nome||''))),h=UI.mhoje&&S.musicas[UI.mhoje];
+ return `<div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))">
+ <section class="card" style="align-self:start"><h2>🎵 Que música eu danço hoje?</h2><p class="small" style="margin:0 0 10px">Uma música por vídeo. Primeiro você aprende a coreografia, depois coloca a sua personalidade. O sorteio dá preferência pra que você já começou.</p>
+ <button class="btn" data-mhoje="1">${h?'Sortear outra':'Sortear a de hoje'}</button>
+ ${h?`<div class="ai"><b style="font-size:17px">${esc(h.nome)}</b>${h.artista?`<span class="small"> · ${esc(h.artista)}</span>`:''}<br><span class="tag" style="margin-top:4px;display:inline-block;background:color-mix(in srgb,${MUS_C[h.et||0]} 16%,transparent);color:${MUS_C[h.et||0]}">${MUS_ET[h.et||0]}</span><p style="margin:8px 0 0">${esc(PASSO_M[h.et||0])}</p>${lookHtml(h)}${h.dc?`<p class="small" style="margin:4px 0 0">Coreografia: dc ${esc(h.dc)}</p>`:''}<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${spBtn(h)}<a class="btn sm alt" href="https://claude.ai/artifact/8r3gLPwh4HXLT3TscAbKy4" target="_blank" rel="noopener" style="text-decoration:none">👗 Escolher o look</a></div></div>`:''}
+ <h3 style="margin-top:16px">Adicionar música</h3><form id="fmus"><div class="f2"><div><label for="mu-n">Música</label><input id="mu-n" placeholder="ex.: Batendo Coxa"></div><div><label for="mu-a">Artista</label><input id="mu-a" placeholder="ex.: Pedro Sampaio"></div><div><label for="mu-d">Coreógrafa (dc)</label><input id="mu-d" placeholder="@..."></div></div><div style="margin-top:10px"><button class="btn">Adicionar</button></div></form></section>
+ <section style="display:grid;gap:8px;align-content:start">${L.map(m=>{const e=m.et||0;return `<div class="card" style="padding:12px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><div style="min-width:0"><b>${esc(m.nome)}</b><span class="small" style="display:block">${esc([m.artista,m.dc&&'dc '+m.dc].filter(Boolean).join(' · '))}</span>${m.ref?`<span class="small" style="display:block">${esc(m.ref)}</span>`:''}</div></div>${lookHtml(m)}
+ <div style="margin-top:10px"><div style="display:flex;gap:3px" aria-hidden="true">${MUS_ET.map((x,i)=>`<i style="flex:1;height:6px;border-radius:9px;background:${i<=e?MUS_C[e]:'var(--line)'}"></i>`).join('')}</div>
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap"><span class="small"><b style="color:${MUS_C[e]}">${MUS_ET[e]}</b> · ${e+1} de ${MUS_ET.length}</span><span style="display:flex;gap:6px">${e>0?`<button class="chip" data-muset="${esc(m.id)}|${e-1}" style="min-height:30px;padding:3px 10px" aria-label="Voltar uma etapa">←</button>`:''}${e<4?`<button class="chip" data-muset="${esc(m.id)}|${e+1}" style="min-height:30px;padding:3px 12px">${['Comecei a aprender','Já sei, vou pôr personalidade','Pronta pra gravar','Postei!'][e]} →</button>`:''}</span></div></div>
+ <details style="margin-top:8px"><summary class="small" style="cursor:pointer">Colar o link exato do Spotify</summary><input id="mu-sp-${esc(m.id)}" data-musp="${esc(m.id)}" value="${esc(m.sp||'')}" placeholder="https://open.spotify.com/track/…" aria-label="Link do Spotify de ${esc(m.nome)}" style="margin-top:6px" autocomplete="off"></details><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${spBtn(m)}${m.post&&S.posts[m.post]?`<button class="btn sm alt" data-open="${esc(m.post)}">Ver o post</button>`:`<button class="btn sm" data-mupost="${esc(m.id)}">Criar o post desta música</button>`}<a class="btn sm alt" href="https://claude.ai/artifact/8r3gLPwh4HXLT3TscAbKy4" target="_blank" rel="noopener" style="text-decoration:none">👗 Look</a><button class="btn sm alt" data-mudel="${esc(m.id)}">${UI.cmus===m.id?'Toque de novo para apagar':'Apagar'}</button></div></div>`}).join('')||'<p class="empty-s">Nenhuma música ainda.</p>'}</section></div>${dzCard()}`}
+/* ===== músicas dos salvos (Coreografia, Dance, Aéreo) =====
+ pasta|post|perfil|música|artista|segundos|saltos de cena (de 12; vazio = não medido)|roupa|estilo|dificuldade (F M D, vazio = não é coreografia)|marcas: s=sol ou lugar aberto, t=texto na tela, p=preto, j=short jeans, l=calça larga, g=dupla ou grupo, u=tutorial, c=cor forte|dc */
+const DZ=`C|DhNi_weuMWV|itsophy_|||24|0|cropped cinza + calça preta larga|em casa, só uma pessoa|M|l|
+C|DhGz3KPteXl|lucasamado|Bate Coxa|Pedro Sampaio|22|0|camiseta vermelha + calça escura|parque com palmeiras, passos escritos na tela|F|stuc|
+C|DhJDx1VN0d5|noynsoy|||76||preto e branco|tela dividida: clipe de kpop e dança|M|p|
+C|DgnavpyJwaI|bruna_choma|||48||tudo preto|estúdio com luz roxa, vídeo original no topo|M|p|
+C|DhDMuTBRaqE|_stefanimaiaraa|Picolé|DENNIS, Luísa Sonza, Melody|29|0|preto|turma em sala, texto na tela|F|ptg|
+C|DhJCLOvBcmx|joaopaulohotz|Bate Coxa|Pedro Sampaio|23||short jeans + blusa escura|dupla, luz neon, texto na tela|M|jtg|@_amanndaraujo e @bellafernandes1
+C|DdgqDicx4up|clarahornis|Lush Life|The Party Hits All Stars|157|0|conjunto preto curto|aula em casa|M|pu|
+C|DhGCHK9xnN1|luisvieira.personal|Farra É Comigo|Mari Fernandez, Eduardinho dos Teclados|77|0|roupa de treino escura|sala com luz amarela; a legenda diz que é tranquila|F||
+D|DgI85Nfu_L_|geizagamaa|Bi Festinha|Ludmilla, Hitmaker, Puterrier|64|0|preto|sala de casa|M|p|
+D|DhEKgahCi6y|_jujuliani|Bate Coxa|Pedro Sampaio|38|9|blusa amarela + short jeans, cabelo vermelho|praia de dia|M|sjc|
+D|Dg--fHtuArG|twilasz|Tá Perdido|LETTA|27|0|top estampado + short claro|área externa com palmeiras, texto na tela|M|st|
+D|DhBCXGvym6A|claragnds|Bate Coxa|Pedro Sampaio|50|1|top branco e azul + short jeans|fundo branco|M|j|
+D|DhBTgBpPIRH|fitdance|Bate Coxa|Pedro Sampaio|17|3|short + tops coloridos|grupo em estúdio, luz fria|M|gc|
+D|Dgz8P1Uiisu|morella.dance|Obsession (Sped Up)|Mellina Tey|9||conjunto azul|dança de chão, texto na tela|M|tc|
+D|Dg_NC-XNAlH|viicttornunnes|Emocionadão|Leo Marques, Papazoni|35|0|regata preta + short claro|parede branca, texto na tela|F|t|@luavilass
+D|Dg_IaibTzmJ|dudacaloo|Bate Coxa|Pedro Sampaio|19|0|cropped preto + short jeans|parede escura, câmera longe|M|j|
+D|Dg9i1ttR3WX|balance_to|||37|7||palco vermelho escuro|D||vikatunik
+D|DgkhB6eymT3|t3ffz|Queres Tapa|dj velost, GUII VILÃO, Gelado no Beat|36|7|tops + calças largas rosa e vermelhas|turma|D|lgc|
+D|Dg90qSHAexi|sophia.kumbartzky|What's My Name|Rihanna|77|6|preto e vermelho|tutorial com turma, parede vermelha|M|guc|
+D|Dg-qA_Hh0MT|karin_moraess|Bate Coxa|Pedro Sampaio|129|2|camiseta preta + calça vinho brilhante|em casa, treinando a parte rápida|M||
+D|Dg8QprHTcA_|_rayssamattos|Bate Coxa|Pedro Sampaio|68|6|top + short ou calça vinho|bastidores em galpão escuro|D|g|
+D|Dg8Xxq5oIwp|soueustefany_|Bate Coxa|Pedro Sampaio|40|8|blusa amarela + short preto|dupla em estúdio|M|gc|
+D|Dg-Op9rxOKl|pedrosampaio|Bate Coxa|Pedro Sampaio|51|11|preto|multidão em galpão|D|pg|
+D|Dgs4lxQBGa6|thiagu.tst|Bate Coxa|Pedro Sampaio|25|0|regata vermelha + short preto|tutorial na academia, texto na tela|F|tuc|
+D|Dg-UkCwRjzg|dudacaloo|Bate Coxa|Pedro Sampaio|40|0|cropped preto + short jeans|câmera parada|M|j|
+D|Dg8egoMPYA4||||168|11|top pink + saia jeans|conversa sobre hits do carnaval 2027, não é dança||c|
+D|Dg8uCiDRSFA|rafael.alvesf|Bate Coxa|Pedro Sampaio|161|0|preto|sala, coreografia longa|D|p|
+D|DgayhUOBton|profjoaogoncalves|Bate Coxa|Pedro Sampaio|39|0||tela dividida com o original, luz azul|M||
+D|Dgc4sPdvqDo|pedrosampaio|Bate Coxa|Pedro Sampaio|21|0|colorido|grupo na areia, com sol|M|sgc|
+D|DgdXwRxBxxO|eualineglow|Bate Coxa|Pedro Sampaio|123|0|preto|grupo na academia, coreografia completa|D|pg|
+D|Dg3QxI0RNSu|thimonteiiro|||164|1|vinho e vermelho|grupo, top 5 coreografias de 2026, texto na tela|M|tgc|
+D|DTlPqvRiHfS|angelina_roychenko|||25|6|regata branca + calça cargo rosa|tutorial|M|luc|
+D|DTbl9ciEblF|bruna_choma|||138|0|top + legging escuros|aula em casa, texto na tela|M|tu|
+D|DTN1_6zjUN5|eda.caramela|Mi Gente|J Balvin, Willy William, Beyoncé|11|0|conjunto cinza largo|tutorial de reggaeton no espelho|F|lu|
+D|DTLyThkD01x|maluandradeoficial|Jetski|Pedro Sampaio, Meno K, Melody|145|0|blusa azul + short verde-água|em casa, coreografia completa|M|c|@bellafernandes1
+D|DTLsAhEE4gt|madu.oliveirax|Gozalo (Super Slowed)|Ariis|34|6|conjunto azul|treino de parada de mão, texto na tela||tc|
+D|DS37Rkoj1KF|duovann|Chanel|Tyla|13|0|tons claros|dupla na rua, com sol|M|sg|
+D|DSBCK1vjP_m|athinanjez|||25|5|preto|grupo em salão|D|pg|fabianaprivitelli
+D|DS8VcMkkXUU|nabicover|Rich Girl|Gwen Stefani, Eve|25|2|preto|grupo à noite, texto na tela|D|pgt|
+D|DR973G-jWV0|mycaellem|||37|2|macacão preto|exercícios de abdômen no colchonete||p|
+D|DSYaDBsiEeG|angelina_roychenko|||13|0|regata branca + calça rosa|tutorial passo a passo|F|luc|
+D|DSlLYXYjgvX|raikasakagami_|||60|1|top preto + short rosa|ensina estrela sem as mãos||c|
+D|DL3Dj9wvDdn|ramses_saoco|O Grave Anuncia||15|0|camisetas vermelha e preta|dupla|M|gc|
+D|DSFBrWrj2OJ|evanyabonne|Yala (Super Slowed)||8|0||mastro chinês, mural colorido||c|
+D|DSbJ16mD4Nf|_amanndaraujo|Queres Tapa|dj velost, GUII VILÃO, Gelado no Beat|40|3|top e short pretos|trio em sala clara|D|pg|
+D|DSKzsMLDgcV|dudacaloo|Que Grave É Esse|Delano|43|0|blusa preta + calça larga cinza|sala com espelhos|M|l|
+D|DMQCyi_x77Q|felipemaaia|||77|3|camiseta branca + short preto|tutorial lento e já espelhado|M|u|@gustavosantosw
+D|DRpUuBkjr-f|hey.eysh|Lights Down Low|Maejor ft. Waka Flocka Flame|54|2|blusa preta + calça escura|versão simplificada em 0,6x, espelhada, frente e costas|F|up|Kiana Tangonan
+D|DRMwchWjOFH|shonaawilson|Beautiful Liar|Beyoncé, Shakira|39|2|preto|grupo, luz rosa|D|pg|
+D|DQpJTU1Dqk5|dancingwithchey|Bloodline|Ariana Grande|29|0|cropped preto e branco + short jeans com camisa amarrada|tutorial espelhado|M|uj|@zoe.dang1
+A|Dgf95RMB5WD|nathbonassa|||27|0|conjunto bege|combo intermediário em barra parada, texto na tela|M|t|
+A|DhC_GjgJtyU|poleestrela|||13|0||desafio de handspring, luz colorida|D||
+A|Dg36qUCvhJg|poleyngrid|Shadow Kingdom Code|Roddy Blacks|32|0|top e short preto e rosa, cabelo vermelho|figura iniciante de pole|F||
+A|DgpEMuiovdx|leah.ttaylor|L-O-V-E|Michael Bublé|30|0||trend das letras no pole|M||
+A|Dg4ITGlSAdv|evapriou|LOVEGAME HARDTEKK|VLNCRSH, Neutronz, AUREN|33|1|top vermelho + short preto|aquecimento, texto na tela||tc|
+A|Dg3LIW1MM6i|saharaincircles|La Gioconda: Dance of the Hours||19|0|verde e rosa|câmera lenta|D|c|
+A|DgyH-KwMuVy|nathbonassa|Love Story (violino)||47|0||sequência giratória, passos escritos na tela|M|tu|
+A|DgxD5HXBjUq|danilobrustolini|||174|10|animação|plano de parada de mão||t|
+A|De1ujXMNF90|evamartinezzc|||31|0||espacates na barra fixa, academia escura|||
+A|DIrUki1MY_6|gabyspole|Anxiety|Doechii|13|3||aquecimento e alongamento antes do pole|||
+A|DItV-54oQ2R|pole_champs|What's My Name (Fivio Foreign)|Fivio Foreign, Queen Naija|60|1|preto|aula de dança na cadeira, luz roxa|M|p|
+A|DB_UpreCxmd|dancestudios_23|Got It|Marian Hill|25|4|preto|grupo de heels|D|pg|
+A|DIyac5FoAZL|pole_just|SLAY! (Slowed)|Eternxlkz|14|0||força na barra|||
+A|DIyU0sPoX6D|k.swiech||||| conjunto rosa|foto||c|
+A|DIzY0wyzuQ8|ariel.alexia|Rockin' That Shit|The-Dream|40|5|amarelo|na praia ou lago, com sol|M|sc|
+A|DIzsNiPssfQ|gabyspole|Slow It Down|Benson Boone|64|0||coreografia de aula, luz escura e roxa|M||
+A|DIx9G31Ixvj|chloeandersonpole|Angst|Valentin Stip|18|0|preto|estúdio claro|D|p|
+A|DImJ6ZpIwxB|helena.pole|||20|2|conjunto lilás|prancha no pole com uma mão||c|
+A|DIuwsnyR6L9|mishell.hang|Guaya Guaya|Don Omar|10|1||3 passagens do chão para o pole|F|u|
+A|DI1tjHypmMR|cirquedusoleil|||10|7|preto|apresentação em aeroporto|D|p|
+A|DI0mJ2YoMDK|chloeandersonpole|Feels Like Summer|Samuel Jack|38|0||jeitos de entrar na inversão aérea|M|u|
+A|DI1AIfUNwjg|becciedunn|||31|||treino de força no pole, texto na tela||t|
+A|DI16ucCxeKc|vicpomar|||12|0|macaquinho preto|poses de equilíbrio por nível, texto na tela||pt|
+A|DI0YnpWtk9t|thepole.physio|HEAT|Tove Lo, SG Lewis|16|0||parada de mão borboleta|||
+A|DIWXEFbI9Av|purple___philosophie|||13|||humor sobre flexibilidade|||
+A|DI4nxG9SE5Z|gabyspole||||||foto de forma no pole|||`.split('\n').map(l=>{const [p,id,a,m,art,s,c,r,e,d,f,dc]=l.split('|');return {p,id,a,m,art,s:+s||0,c:c===''?null:+c,r:r.trim(),e,d,f,dc}});
+const DZP={C:'Coreografia',D:'Dance',A:'Aéreo'},DZD={F:'Fácil',M:'Média',D:'Difícil'};
+const dzCorte=x=>x.c==null?'':x.c===0?'sem corte visível':x.c<5?'poucos cortes':'muitos cortes';
+const dzDur=x=>!x.s?'':x.s<=30?'curta':x.s<=60?'média':'longa';
+const dzFit=x=>x.d&&/[sc]/.test(x.f)&&!/g/.test(x.f);
+const dzNorm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+function dzCard(){const p=UI.dzp||'',q=UI.dzq||'',ok=x=>(!p||x.p===p)&&(!q||(q==='fit'?dzFit(x):q==='curta'?x.d&&x.s&&x.s<=30:x.d===q)),L=DZ.filter(ok),G={};
+ L.filter(x=>x.m).forEach(x=>{(G[x.m]=G[x.m]||{m:x.m,art:x.art,L:[]}).L.push(x)});
+ const M=Object.values(G).sort((a,b)=>b.L.length-a.L.length||a.m.localeCompare(b.m,'pt')),O=L.filter(x=>!x.m),D=DZ.filter(x=>x.d),n=f=>D.filter(x=>x.f.includes(f)).length,jc=D.filter(x=>x.c!=null),tem=new Set(Object.values(S.musicas).map(x=>dzNorm(x.nome)));
+ const li=x=>`<li style="padding:9px 0;border-top:1px solid var(--line)"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><a href="https://www.instagram.com/p/${esc(x.id)}/" target="_blank" rel="noopener" style="color:var(--pink);font-weight:800;padding:4px 0">${x.a?'@'+esc(x.a):'Ver post'} ↗</a><span class="tag">${DZP[x.p]}</span>${x.d?`<span class="tag">${DZD[x.d]}</span>`:''}${dzFit(x)?'<span class="tag">Combina com você</span>':''}</div>${x.r?`<div style="font-size:14px">👗 ${esc(x.r)}</div>`:""}<div style="font-size:14px">🎬 ${esc(x.e)}</div><div class="small">${esc([x.s&&x.s+' s'+(x.d?' ('+dzDur(x)+')':''),dzCorte(x),x.dc&&'dc '+x.dc].filter(Boolean).join(' · '))}</div></li>`;
+ const bl=(k,t,sub,A,add)=>`<details data-dzk="${esc(k)}"${UI.dzo===k?' open':''} style="border:1px solid var(--line);border-radius:14px;padding:4px 12px;margin-top:8px"><summary style="cursor:pointer;padding:8px 0"><b>${esc(t)}</b>${sub?` <span class="small">${esc(sub)}</span>`:''} <span class="tag">${A.length} ${A.length===1?'vez':'vezes'}</span></summary>${add?(tem.has(dzNorm(t))?'<p class="small" style="margin:0 0 8px">✓ Já está na sua lista de músicas.</p>':`<button class="btn sm" data-dzadd="${esc(k)}" style="margin-bottom:8px">Pôr na minha lista</button>`):''}<ul style="list-style:none;margin:0;padding:0">${A.map(li).join('')}</ul></details>`;
+ const ch=(a,v,t,k)=>`<button class="chip${a===v?' on':''}" data-${k}="${v||'todas'}" aria-pressed="${a===v}">${t}</button>`;
+ return `<section class="card" style="margin-top:14px" id="dz"><h2>💃 Músicas dos meus salvos</h2><p class="small" style="margin:0 0 10px">${DZ.length} posts vistos: ${DZ.filter(x=>x.p==='C').length} de 8 em Coreografia, ${DZ.filter(x=>x.p==='D').length} de 438 em Dance e ${DZ.filter(x=>x.p==='A').length} de 282 em Aéreo. Cortes e dificuldade são estimativas feitas por imagens do vídeo.</p>
+ <details open style="margin-bottom:12px"><summary style="cursor:pointer;font-weight:800;padding:6px 0">O que se repete no que você salva</summary><ul style="margin:4px 0 0;padding-left:20px;font-size:14.5px;line-height:1.55"><li><b>Música:</b> Bate Coxa aparece ${DZ.filter(x=>x.m==='Bate Coxa').length} vezes. Depois vem Queres Tapa, com ${DZ.filter(x=>x.m==='Queres Tapa').length}.</li><li><b>Roupa:</b> de ${D.length} danças, ${n('p')} são com look todo preto ou quase, ${n('j')} com short jeans e ${n('l')} com calça larga.</li><li><b>Vídeo:</b> ${jc.filter(x=>x.c===0).length} de ${jc.length} danças não têm corte visível. ${n('t')} têm texto na tela e ${n('u')} são aula ou tutorial.</li><li><b>Tamanho:</b> ${D.filter(x=>x.s&&x.s<=30).length} têm até 30 segundos e ${D.filter(x=>x.s>60).length} passam de 1 minuto.</li><li><b>Ligação com o seu perfil:</b> o que mais rendeu para você foi dança solo com sol, lugar bonito, cor forte e título na capa. O filtro “Combina comigo” mostra os salvos com sol ou cor forte e uma pessoa só. Vale trocar o preto por uma cor quando for gravar.</li></ul></details>
+ <div class="chips" role="group" aria-label="Pasta">${[['','Todas as pastas'],['C','Coreografia'],['D','Dance'],['A','Aéreo']].map(([v,t])=>ch(p,v,t,'dzp')).join('')}</div>
+ <div class="chips" role="group" aria-label="Tipo" style="margin-top:6px">${[['','Tudo'],['fit','Combina comigo'],['curta','Curtas'],['F','Fáceis'],['M','Médias'],['D','Difíceis']].map(([v,t])=>ch(q,v,t,'dzq')).join('')}</div>
+ ${M.map(g=>bl(g.m,g.m,g.art,g.L,1)).join('')}${O.length?bl('_o','Sem música identificada','áudio original ou post sem música',O):''}${L.length?'':'<p class="empty-s">Nada com esse filtro.</p>'}</section>`}
+document.addEventListener('toggle',e=>{const k=e.target.dataset?.dzk;if(k==null)return;if(e.target.open)UI.dzo=k;else if(UI.dzo===k)UI.dzo=null},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dzp],[data-dzq],[data-dzadd]');if(!b)return;const d=b.dataset;
+ if(d.dzp){UI.dzp=d.dzp==='todas'?'':d.dzp;render();return}
+ if(d.dzq){UI.dzq=d.dzq==='todas'?'':d.dzq;render();return}
+ const A=DZ.filter(x=>x.m===d.dzadd),x=A.find(dzFit)||A[0];if(!x||Object.values(S.musicas).some(m=>dzNorm(m.nome)===dzNorm(x.m)))return;
+ put('musicas',{id:nid(),nome:x.m,artista:x.art,dc:(A.find(y=>y.dc)||{}).dc||'',et:0,d0:hoje(),ref:'💃 Dos seus salvos (@'+x.a+'). '+(x.r?'Roupa no vídeo: '+x.r+'.':'')});toast('Música adicionada 🎵')});
+function vPlanejar(){
+ const ps=posts();const feed=ps.filter(p=>p.fmt!=='stories').sort((a,b)=>DK(b).localeCompare(DK(a))).slice(0,12);
+ const post=ps.filter(p=>p.et===5).length,fila=ps.filter(p=>p.et<5).length;
+ const t0=new Date();
+ const dias=[...Array(7)].map((_,i)=>{const d=new Date(t0);d.setDate(t0.getDate()+i);return key(d)});
+ const semData=ps.filter(p=>!p.data&&p.et<5);
+ const at=ps.filter(atr),mesK=hoje().slice(0,7);
+ const kp=[[fila,'na fila'],[ps.filter(p=>p.et<5&&dias.includes(p.data)).length,'nos próximos 7 dias'],[ps.filter(p=>p.et===2).length,'prontos pra gravar'],[at.length,'atrasados',1],[ps.filter(p=>p.et===5&&(p.data||'').startsWith(mesK)).length,'postados no mês']];
+ const kpis=`<div class="pipe kpi">${kp.map(([n,t,w])=>`<div class="st ${w&&n?'warn':''}" style="cursor:default"><b>${n}</b><span>${t}</span></div>`).join('')}</div>`;
+ return `${hojeCard(ps)}${mudouHtml()}${semanaHtml()}${kpis}<div class="grid2">
+ <section class="phone" aria-label="Prévia do feed">
+  <div class="phead"><div class="ava"><i>B</i></div><div style="display:grid;gap:2px">${cfg().perfil?.user?`<b style="font-size:15px">@${esc(cfg().perfil.user)}</b>`:''}<div class="stat"><span><b>${post}</b>postados</span><span><b>${fila}</b>na fila</span><span><b>${ultimoSeg()??'—'}</b>seguidores</span></div></div></div>
+  <div class="feed">${feed.map(tileHtml).join('')}${[...Array(Math.max(6,Math.ceil(feed.length/3)*3)-feed.length)].map(()=>`<button class="tile empty" data-new="1">+ post</button>`).join('')}</div>
+  <div class="legend">${cfg().pilares.map(p=>`<span><i class="dot" style="background:${p.c}"></i>${esc(p.n)}</span>`).join('')}</div>
+  <p class="small" style="margin:8px 4px 0">Tracejado = ainda não postado. O mais novo fica em cima, como no seu perfil.</p>
+ </section>
+ <div style="display:grid;gap:16px">
+  <section class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">${UI.vis==='mes'?'Calendário do mês':'Próximos 7 dias'}</h2><span class="chips"><button class="chip ${UI.vis!=='mes'?'on':''}" data-vis="semana">Semana</button><button class="chip ${UI.vis==='mes'?'on':''}" data-vis="mes">Mês</button><button class="btn sm" data-new="1">+ Nova ideia</button></span></div>
+   ${UI.vis==='mes'?mesHtml(ps):`<div class="week" style="margin-top:10px">${dias.map(k=>`<div class="day ${k===hoje()?'hoje':''}"><b>${fmt(k)}</b>${ps.filter(p=>p.data===k).map(p=>`<button class="mini ${atr(p)?'late':''}" data-open="${esc(p.id)}" style="background:${ETC[p.et]||ETC[0]}" title="${esc(ETAPAS[p.et])}">${(FMT[p.fmt]||FMT.reels)[0]} ${esc(p.t)}</button>`).join('')}${ps.filter(p=>p.grav===k&&p.et<3).map(p=>`<button class="mini" data-open="${esc(p.id)}" style="background:var(--vio)">🎬 gravar: ${esc(p.t)}</button>`).join('')}${prazos(k).map(o=>`<button class="mini" data-pub="${esc(o.id)}" style="background:var(--org)">💼 ${esc(o.marca)}</button>`).join('')}</div>`).join('')}</div>`}
+   ${etapaInfo(ps)}${semData.length?`<p class="small" style="margin:10px 0 0">${semData.length} ${semData.length>1?'ideias ainda sem data':'ideia ainda sem data'}. Abra e escolha um dia.</p>`:''}
+  </section>
+  <section class="card"><h2>Em que etapa está cada post</h2>
+   <div class="pipe">${ETAPAS.map((e,i)=>`<button class="st" data-etapa="${i}"><b style="color:${ETC[i]}">${ps.filter(p=>p.et===i).length}</b><span>${e}</span></button>`).join('')}</div>
+   ${at.length?`<div class="list" style="margin-top:10px"><b style="color:var(--org)">⚠ Passou da data</b>${at.map(p=>`<button class="row" data-open="${esc(p.id)}"><span class="sw" style="background:var(--org)"></span><span class="m"><b>${esc(p.t)}</b><small>era pra ${esc(fmt(p.data))} · ainda em ${esc(ETAPAS[p.et])}. Abra e escolha um dia novo.</small></span></button>`).join('')}</div>`:''}
+  </section>
+ </div></div>`}
+const prazos=k=>Object.values(S.publis).filter(o=>o.prazo===k&&(o.st||0)<3);
+function mesHtml(ps){const m=UI.mes||hoje().slice(0,7),[y,mo]=m.split('-').map(Number),nd=new Date(y,mo,0).getDate(),off=new Date(y,mo-1,1).getDay(),its=k=>ps.filter(p=>p.data===k);
+ const cells=[...Array(off)].map(()=>'<span></span>').join('')+[...Array(nd)].map((_,i)=>{const k=m+'-'+pad(i+1),a=its(k),b=prazos(k);return `<button class="mc ${k===hoje()?'hoje':''} ${UI.mdia===k?'on':''}" data-mdia="${k}" aria-label="${fmt(k)}: ${a.length+b.length} itens"><b>${i+1}</b>${a.map(p=>`<span class="mm ${atr(p)?'late':''}" style="background:${ETC[p.et]||ETC[0]}">${esc(p.t)}</span>`).join('')}${ps.filter(p=>p.grav===k&&p.et<3).map(p=>`<span class="mm" style="background:var(--vio)">🎬 ${esc(p.t)}</span>`).join('')}${b.map(o=>`<span class="mm" style="background:var(--org)">💼 ${esc(o.marca)}</span>`).join('')}</button>`}).join('');
+ const k=UI.mdia,sel=k?[...its(k).map(p=>`<button class="row" data-open="${esc(p.id)}"><span class="sw" style="background:${ETC[p.et]||ETC[0]}"></span><span class="m"><b>${esc(p.t)}</b><small>${esc((FMT[p.fmt]||FMT.reels)[1])} · ${esc(ETAPAS[p.et])}${atr(p)?' · <b style="color:var(--org)">⚠ atrasado</b>':''}</small></span></button>`),...prazos(k).map(o=>`<button class="row" data-pub="${esc(o.id)}"><span class="sw" style="background:var(--org)"></span><span class="m"><b>Prazo: ${esc(o.marca)}</b><small>${esc(o.ent||'')}</small></span></button>`)]:[];
+ return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap"><b>${MESES[mo-1]} de ${y}</b><span class="chips"><button class="chip" data-mesnav="-1" aria-label="Mês anterior">‹</button><button class="chip" data-mesnav="0">Hoje</button><button class="chip" data-mesnav="1" aria-label="Próximo mês">›</button></span></div>
+ <div class="mcal">${WD.map(w=>`<span class="wd">${w}</span>`).join('')}${cells}</div>
+ ${k?`<h3 style="margin-top:12px">${esc(fmt(k))}</h3><div class="list">${sel.join('')||''}<button class="btn sm alt" data-newd="${k}" style="justify-self:start">+ Nova ideia para este dia</button></div>`:'<p class="small" style="margin:8px 0 0">Toque num dia para ver o que tem nele.</p>'}`}
+function proximo(ps){const p=ps.filter(p=>p.et<5).sort((a,b)=>(a.data||'9999').localeCompare(b.data||'9999')||b.et-a.et)[0];
+ if(!p)return '<p class="small" style="margin:12px 0 0">Nada na fila. Que tal anotar uma ideia?</p>';
+ const prox=['começar o roteiro','terminar o roteiro','gravar','editar','postar'][p.et];
+ return `<button class="row" style="margin-top:12px" data-open="${esc(p.id)}"><span class="sw" style="background:${pil(p.pilar).c}"></span><span class="m"><b>Próximo passo: ${prox}</b><small>${esc(p.t)} · ${esc(fmt(p.data))}</small></span><span class="tag">${esc(ETAPAS[p.et])}</span></button>`}
+
+function vIdeias(){return vIdeias0()+pausaHtml()}
+function pausaHtml(){const L=Object.values(S.posts).filter(p=>p.pausa);if(!L.length)return '';return `<h3 style="margin-top:18px">⏸ Pra depois (${L.length})</h3><p class="small" style="margin:0 0 6px">Fora da fila e do calendário. Abra e toque em "Voltar pra fila" quando quiser.</p><div class="list">${L.map(p=>`<button class="row" data-open="${esc(p.id)}" style="opacity:.75"><span class="sw" style="background:var(--mute)"></span><span class="m"><b>${esc(p.t)}</b><small>${esc(p.pilar||'sem pilar')}</small></span><span class="tag">Pra depois</span></button>`).join('')}</div>`}
+function vIdeias0(){let ps=posts();const kb=UI.iv==='kanban';if(!kb&&UI.etapa!=null)ps=ps.filter(p=>p.et===UI.etapa);
+ ps.sort((a,b)=>a.et-b.et||(a.data||'9999').localeCompare(b.data||'9999'));
+ const tg=`<span class="chips" style="margin-right:6px"><button class="chip ${kb?'':'on'}" data-iv="lista">☰ Lista</button><button class="chip ${kb?'on':''}" data-iv="kanban">▦ Quadro</button></span>`;
+ if(kb)return `<div class="chips" style="margin-bottom:12px;align-items:center">${tg}<span class="small">Toque em → para passar o post pra próxima etapa.</span><button class="btn sm" data-new="1" style="margin-left:auto">+ Nova ideia</button></div><div class="kb">${ETAPAS.map((e,i)=>{const a=ps.filter(p=>p.et===i);return `<section class="kcol" aria-label="${e}"><h3>${e} <span class="tag">${a.length}</span></h3>${a.map(p=>`<div class="kcard" style="border-left:5px solid ${pil(p.pilar).c}"><button class="kt" data-open="${esc(p.id)}"><b>${esc(p.t)}</b><small>${esc((FMT[p.fmt]||FMT.reels)[1])} · ${esc(fmt(p.data))}${atr(p)?' · <b style="color:var(--org)">atrasado</b>':''}${p.grav&&p.et<3?' · 🎬 '+esc(fmt(p.grav)):''}</small></button>${i<5?`<button class="btn sm alt" data-adv="${esc(p.id)}">→ ${ETAPAS[i+1]}</button>`:''}</div>`).join('')||'<p class="small" style="margin:0 2px">Nada aqui.</p>'}</section>`}).join('')}</div>`;
+ return `<div class="chips" style="margin-bottom:12px">${tg}<button class="chip ${UI.etapa==null?'on':''}" data-etapa="">Todas</button>${ETAPAS.map((e,i)=>`<button class="chip ${UI.etapa===i?'on':''}" data-etapa="${i}">${e}</button>`).join('')}<button class="btn sm" data-new="1" style="margin-left:auto">+ Nova ideia</button></div>
+ <div class="list">${ps.map(p=>`<button class="row" data-open="${esc(p.id)}"><span class="sw" style="background:${pil(p.pilar).c}"></span><span class="m"><b>${esc(p.t)}</b><small>${esc((FMT[p.fmt]||FMT.reels)[1])} · ${esc(p.pilar||'sem pilar')} · ${esc(fmt(p.data))}${UI.conta==='todas'&&p.conta?' · '+esc(p.conta):''}</small></span><span class="tag" style="${atr(p)?'background:var(--org);color:#fff':`background:color-mix(in srgb,${ETC[p.et]} 16%,transparent);color:${ETC[p.et]}`}">${atr(p)?'Atrasado':esc(ETAPAS[p.et])}</span></button>`).join('')||'<p class="empty-s">Nenhuma ideia aqui ainda.</p>'}</div>`}
+
+function vSalvos(){const sv=Object.values(S.salvos).sort((a,b)=>(b.d||'').localeCompare(a.d||''));
+ return `${trendHtml()}${temasHtml()}<section class="card" style="margin-bottom:14px"><h2>Guardar uma inspiração</h2><p class="small" style="margin:0">Aquele post salvo que você quer usar de verdade: cole o link e anote por quê.</p>
+ <form id="fsalvo"><div class="f2"><div><label for="sv-url">Link do post</label><input id="sv-url" placeholder="https://www.instagram.com/p/…"></div><div><label for="sv-perfil">Perfil</label><input id="sv-perfil" placeholder="@perfil"></div><div><label for="sv-tipo">Tipo</label><select id="sv-tipo">${TIPOS.map(t=>`<option>${t}</option>`).join('')}</select></div></div>
+ <label for="sv-nota">O que eu quero aproveitar</label><input id="sv-nota" placeholder="ex.: o gancho dos 3 primeiros segundos"><div style="margin-top:10px"><button class="btn">Guardar</button></div></form></section>
+ <div class="list">${sv.map(s=>`<div class="row" style="cursor:default"><span class="sw" style="background:var(--vio)"></span><span class="m"><b>${esc(s.nota||s.perfil||'Inspiração')}</b><small>${esc(s.tipo)}${s.perfil?' · '+esc(s.perfil):''}${s.virou?' · virou ideia ✓':''}</small>${/^https:\/\//.test(s.url||'')?`<a class="small" href="${esc(s.url)}" target="_blank" rel="noopener">abrir post</a>`:''}</span><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:end">${s.virou?'':`<button class="btn sm" data-virar="${esc(s.id)}">Virar ideia</button>`}${SAMPLE&&s.nota?`<button class="btn sm" data-roteirar="${esc(s.id)}" ${UI.busy?'disabled':''}>${UI.rsv===s.id?'Escrevendo…':'✨ Virar roteiro'}</button>`:''}<button class="btn sm alt" data-delsv="${esc(s.id)}">Apagar</button></span></div>`).join('')||'<p class="empty-s">Nenhuma inspiração guardada ainda.</p>'}</div>`}
+
+function vPublis(){const L=Object.values(S.publis).sort((a,b)=>((a.st===4)-(b.st===4))||(a.prazo||'9999').localeCompare(b.prazo||'9999'));
+ const sum=f=>L.filter(f).reduce((s,p)=>s+(+p.valor||0),0),hj=hoje();
+ return `<div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))">
+ <section class="card"><h2>Parcerias e publis</h2><p class="small" style="margin:0 0 10px">Marcas, valores, prazos e entregas. Serve também para os freelas de audiovisual.</p>
+  <div class="pipe" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="st" style="cursor:default"><b>${L.filter(p=>!(p.st||0)).length}</b><span>propostas</span></div><div class="st" style="cursor:default"><b style="font-size:19px">${money(sum(p=>p.st>=1&&p.st<4))}</b><span>a receber</span></div><div class="st" style="cursor:default"><b style="font-size:19px">${money(sum(p=>p.st===4))}</b><span>recebido</span></div></div>
+  <form id="fpub"><div class="f2"><div><label for="pb-m">Marca ou cliente</label><input id="pb-m" placeholder="ex.: loja fitness"></div><div><label for="pb-v">Valor (R$)</label><input id="pb-v" type="number" inputmode="decimal" min="0" step="0.01"></div><div><label for="pb-d">Prazo</label><input id="pb-d" type="date"></div></div><label for="pb-e">O que entregar</label><input id="pb-e" placeholder="ex.: 1 reels + 3 stories com link"><div style="margin-top:10px"><button class="btn">Adicionar</button></div></form>
+  <h3 style="margin-top:16px">Sua assinatura na cobrança</h3><p class="small" style="margin:0 0 4px">Vai no fim da mensagem do botão "Copiar cobrança", pra mandar no WhatsApp.</p>
+  <form id="ffcfg"><div class="f2"><div><label for="fr-nome">Seu nome / marca</label><input id="fr-nome" value="${esc((cfg().freela||{}).nome||'')}" placeholder="ex.: Bia Ferreira · Foto e vídeo"></div><div><label for="fr-pix">Chave Pix</label><input id="fr-pix" value="${esc((cfg().freela||{}).pix||'')}" placeholder="celular, e-mail ou aleatória"></div></div><div style="margin-top:10px"><button class="btn alt">Salvar</button></div></form>
+ </section>
+ <section style="display:grid;gap:8px;align-content:start">${L.map(p=>{const st=p.st||0,atr=p.prazo&&p.prazo<hj&&st<3;return `<div class="card" style="padding:12px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><div style="min-width:0"><b>${esc(p.marca)}</b><span class="small" style="display:block">${esc(p.ent||'sem entregas anotadas')}</span></div><span class="tag" style="${atr?'background:var(--org);color:#fff':''}">${atr?'Atrasada':PST[st]}</span></div>
+  <div class="f2"><div><label for="pk-st-${esc(p.id)}">Etapa</label><select id="pk-st-${esc(p.id)}" data-pk="${esc(p.id)}:st">${PST.map((s,i)=>`<option value="${i}" ${st===i?'selected':''}>${s}</option>`).join('')}</select></div><div><label for="pk-v-${esc(p.id)}">Valor (R$)</label><input id="pk-v-${esc(p.id)}" type="number" inputmode="decimal" min="0" step="0.01" data-pk="${esc(p.id)}:valor" value="${esc(p.valor||'')}"></div><div><label for="pk-d-${esc(p.id)}">Prazo</label><input id="pk-d-${esc(p.id)}" type="date" data-pk="${esc(p.id)}:prazo" value="${esc(p.prazo||'')}"></div></div>
+  <label for="pk-n-${esc(p.id)}">Anotações</label><input id="pk-n-${esc(p.id)}" data-pk="${esc(p.id)}:nota" value="${esc(p.nota||'')}" placeholder="contato, briefing, link do contrato">
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">${st<4?`<button class="btn sm" data-fcopy="${esc(p.id)}">💰 Copiar cobrança</button>`:''}<button class="btn sm alt" data-pubpost="${esc(p.id)}">Criar post desta publi</button><button class="btn sm alt" data-delpub="${esc(p.id)}">${UI.cpub===p.id?'Toque de novo para apagar':'Apagar'}</button></div></div>`}).join('')||'<p class="empty-s">Nenhuma parceria anotada ainda.</p>'}</section></div>`}
+
+function vBanco(){const c=cfg();
+ return `<div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))">
+  ${sobreHtml()}
+ <section class="card" style="grid-column:1/-1"><h2>💗 Meu jeito</h2><p class="small" style="margin:0 0 8px">O que você não quer fazer. O Claude lê isto em toda sugestão do app.</p><form id="fprefs"><textarea id="pf-t" style="min-height:90px" placeholder="ex.: sempre sozinha; uma música por vídeo">${esc(c.prefs||'')}</textarea><div style="margin-top:8px"><button class="btn alt">Salvar</button></div></form></section>
+ <section class="card"><h2>Grupos de hashtags</h2><p class="small" style="margin:0 0 8px">Toque em copiar e cole na legenda.</p>
+  <div class="list">${c.tags.map((g,i)=>`<div class="row" style="cursor:default;display:block"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${esc(g.n)}</b><span style="display:flex;gap:6px"><button class="btn sm" data-copy="t${i}">Copiar</button><button class="btn sm alt" data-deltag="${i}">×</button></span></div><small style="overflow-wrap:anywhere">${esc(g.t)}</small></div>`).join('')||'<p class="small">Nenhum grupo ainda.</p>'}</div>
+  <form id="ftag"><label for="tg-n">Nome do grupo</label><input id="tg-n" placeholder="ex.: Fisioterapia"><label for="tg-t">Hashtags</label><textarea id="tg-t" style="min-height:60px" placeholder="#fisioterapia #educacaofisica …"></textarea><div style="margin-top:8px"><button class="btn">Adicionar grupo</button></div></form>
+ </section>
+ <section class="card"><h2>Frases prontas</h2><p class="small" style="margin:0 0 8px">Chamadas para o fim da legenda, aberturas que funcionam, sua bio.</p>
+  <div class="list">${c.ctas.map((t,i)=>`<div class="row" style="cursor:default"><span class="m">${esc(t)}</span><span style="display:flex;gap:6px"><button class="btn sm" data-copy="c${i}">Copiar</button><button class="btn sm alt" data-delcta="${i}">×</button></span></div>`).join('')||'<p class="small">Nenhuma frase ainda.</p>'}</div>
+  <form id="fcta"><label for="ct-t">Nova frase</label><input id="ct-t" placeholder="ex.: Salva pra fazer depois 💗"><div style="margin-top:8px"><button class="btn">Adicionar</button></div></form>
+ </section>
+ <section class="card"><h2>Pilares do conteúdo</h2><p class="small" style="margin:0 0 8px">Os temas do seu perfil. Cada um tem uma cor no feed.</p>
+  <div class="list">${c.pilares.map((p,i)=>`<div class="row" style="cursor:default"><input type="color" value="${esc(p.c)}" data-pcor="${i}" style="width:44px;height:36px;padding:2px" aria-label="Cor de ${esc(p.n)}"><span class="m"><b>${esc(p.n)}</b><small>${Object.values(S.posts).filter(x=>x.pilar===p.n).length} posts</small></span><button class="btn sm alt" data-delpil="${i}">×</button></div>`).join('')}</div>
+  <form id="fpil"><label for="pl-n">Novo pilar</label><input id="pl-n" placeholder="ex.: Bastidores"><div style="margin-top:8px"><button class="btn">Adicionar</button></div></form>
+ </section></div>`}
+
+const ultimoSeg=()=>{const n=Object.values(S.nums).sort((a,b)=>b.d.localeCompare(a.d))[0];return n?n.seg:null};
+const MOLDES=['Ninguém te conta isso sobre [assunto]','[número] coisas que eu queria saber antes de [assunto]','Eu tentei [desafio] e foi isso que aconteceu','Como eu imaginei x como foi: [situação]','Se você [ação], esse vídeo é pra você','Espera até ver o [final ou detalhe]','Você também [hábito engraçado]?','Dia [número] tentando [movimento]'];
+const DANCA=p=>/dan[çc]a|pole|coreo|passo|trend|funk|m[úu]sica:/i.test(p.pilar+' '+p.t+' '+(p.nota||'').slice(0,40));
+const falta=p=>arr(p.tk).filter(k=>!k.ok).length,linhas=p=>[...String(p.nota||'').matchAll(/(?:^|\n|\. )\s*((?:look|roupa|lugar|onde|luz)[^:\n]{0,20}):\s*([^\n]+)/gi)].map(m=>[m[1].trim(),m[2].trim().slice(0,140)]).slice(0,3);
+const ordGr=(a,b)=>(a.data||'9').localeCompare(b.data||'9')||(falta(b)>0)-(falta(a)>0)||b.et-a.et;
+function grupos(){const F=posts().filter(p=>p.et<3).sort(ordGr),r=p=>!['foto','carrossel','stories'].includes(p.fmt);
+ return [['Pra fotografar',F.filter(p=>p.fmt==='foto'||p.fmt==='carrossel')],['Dança e pole pra gravar',F.filter(p=>r(p)&&DANCA(p))],['Outros vídeos pra gravar',F.filter(p=>r(p)&&!DANCA(p))],['Stories',F.filter(p=>p.fmt==='stories')]]}
+function quandoGr(p){if(!p.data)return 'sem data';const n=Math.round((pd(p.data)-pd(hoje()))/864e5);return n<0?'passou do dia '+fmt(p.data):n===0?'é hoje':n===1?'amanhã':fmt(p.data)}
+function grTxt(){return grupos().filter(g=>g[1].length).map(([n,L])=>n.toUpperCase()+'\n'+L.map(p=>`- ${p.t} (${quandoGr(p)})${arr(p.tk).filter(k=>!k.ok).map(k=>'\n   [ ] '+k.t).join('')}`).join('\n')).join('\n\n')}
+function vGravar(){const G=grupos(),tot=G.reduce((s,g)=>s+g[1].length,0),F=posts().filter(p=>p.et<5),PR=posts().filter(p=>p.et<5&&p.data).sort(ordGr).slice(0,5),pi={},ed=posts().filter(p=>p.et===3||p.et===4),D=cfg().diag;F.forEach(p=>pi[p.pilar||'Sem pilar']=(pi[p.pilar||'Sem pilar']||0)+1);const mx=Math.max(1,...Object.values(pi)),at=F.filter(atr).length,sd=F.filter(p=>!p.data).length;
+ const card=p=>`<details class="rev" id="gr-d-${esc(p.id)}" ${p.data&&p.data<=key(new Date(Date.now()+3*864e5))?'open':''}><summary style="cursor:pointer;padding:6px 0"><b>${esc(p.t)}</b> <span class="tag" style="${atr(p)?'background:var(--org);color:#fff':''}">${esc(quandoGr(p))}</span></summary>${linhas(p).map(([k,v])=>`<p class="small" style="margin:4px 0"><b style="color:var(--ink)">${esc(k)}:</b> ${esc(v)}</p>`).join('')}${arr(p.tk).map((k,i)=>`<label style="display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-weight:600;margin:0"><input type="checkbox" style="width:22px;height:22px;flex:none;margin:0" data-gtk="${esc(p.id)}|${i}" ${k.ok?'checked':''}><span style="${k.ok?'text-decoration:line-through;opacity:.65':''}">${esc(k.t)}</span></label>`).join('')||'<p class="small" style="margin:4px 0">Sem lista de takes ainda.</p>'}<button class="btn sm" data-open="${esc(p.id)}" style="margin-top:6px">Abrir post</button></details>`;
+ return `<div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))">
+ <section class="card"><h2>${tot} posts esperando câmera</h2><p style="margin:0 0 10px">${F.length} na fila ao todo${at?`, ${at} ${at>1?'passaram':'passou'} do dia`:''}${sd?`, ${sd} sem data`:''}${ed.length?`, ${ed.length} em edição ou prontos`:''}.</p><h3>Comece por estes</h3>${PR.length?`<div class="list">${PR.map(p=>`<button class="row" data-open="${esc(p.id)}"><span class="sw" style="background:${pil(p.pilar).c}"></span><span class="m"><b>${esc(p.t)}</b><small>${esc(quandoGr(p))} · ${esc((FMT[p.fmt]||FMT.reels)[1])}${falta(p)?' · faltam '+falta(p)+' takes':''}</small></span></button>`).join('')}</div>`:'<p class="small">Nenhum post com data. Abra um e escolha o dia.</p>'}<button class="btn sm" data-grcp="1" style="margin-top:12px">Copiar lista completa</button></section>
+ <section class="card"><h2>O que eu tenho por assunto</h2>${Object.entries(pi).sort((a,b)=>b[1]-a[1]).map(([n,v])=>`<div style="display:grid;grid-template-columns:minmax(0,130px) minmax(0,1fr) 28px;gap:8px;align-items:center;margin:6px 0"><span>${esc(n)}</span><span style="height:14px;border-radius:7px;background:${pil(n).c};width:${Math.max(4,v/mx*100)}%"></span><b>${v}</b></div>`).join('')}</section>
+ ${SAMPLE?`<section class="card" style="grid-column:1/-1"><h2>Montar um dia de gravação</h2><p class="small" style="margin:0 0 8px">O Claude junta o que dá pra gravar no mesmo look, lugar e luz.</p><label for="gr-ctx">Quanto tempo você tem e onde vai estar</label><input id="gr-ctx" value="${esc(UI.grctx||'')}" placeholder="ex.: 2 horas em casa, de manhã"><button class="btn sm" data-grdia="1" style="margin-top:10px" ${UI.busy?'disabled':''}>${UI.busy?'Pensando…':'Montar'}</button>${D?`<div class="rev"><p class="small" style="margin:0">Montado em ${esc(fmt(D.d))}${D.ctx?' para: '+esc(D.ctx):''}</p>${arr(D.it).map((x,i)=>{const p=S.posts[x.id];return p?`<button class="opt" data-open="${esc(p.id)}">${i+1}. ${esc(p.t)}<br><span class="small">${esc(x.como)}</span></button>`:''}).join('')}${D.dica?`<p style="margin:8px 0 0">${esc(D.dica)}</p>`:''}</div>`:''}</section>`:''}
+ ${G.filter(g=>g[1].length).map(([n,L])=>`<section class="card"><h2>${n}: ${L.length}</h2>${L.map(card).join('')}</section>`).join('')}
+ </div>`}
+async function pedirDia(){const x=($('#gr-ctx')?.value||'').trim();if(!SAMPLE||UI.busy)return;if(!x)return toast('Diga o tempo e o lugar');UI.grctx=x;document.activeElement.blur();UI.busy=true;render();
+ try{const L=grupos().flatMap(g=>g[1]).map(p=>({id:p.id,t:p.t,formato:p.fmt,data:p.data||'',faltam:arr(p.tk).filter(k=>!k.ok).map(k=>k.t),nota:String(p.nota||'').slice(0,260)}));
+  const r=await SAMPLE.json(`${BIA()}\nHoje é ${hoje()}. Ela tem: ${x}.\nEscolha da fila o que cabe nesse tempo e lugar e ponha na melhor ordem, juntando mesmo look, luz e lugar. Dê prioridade ao que tem data próxima. Ela grava sozinha, uma música por vídeo, e pole só com luz clara. Conte tempo de aquecer antes de dança e pole. Não inclua espacate lateral nem afundo profundo.\nFila: ${JSON.stringify(L)}\nResponda só com JSON: {"it":[{"id":"id exato da fila","como":"look, luz, takes e minutos, em 1 frase"}],"dica":"1 frase"}`,{modelTier:'default'});
+  const it=arr(r&&r.it).filter(y=>S.posts[y.id]).map(y=>({id:y.id,como:String(y.como||'')}));if(!it.length)throw 0;await putCfg({diag:{d:hoje(),ctx:x,it,dica:String(r.dica||'')}})}catch(e){errAI(e)}
+ UI.busy=false;render()}
+function kitTxt(){const ns=Object.values(S.nums).sort((a,b)=>a.d.localeCompare(b.d)),P=posts().filter(p=>p.et===5&&+(p.met||{}).alc),org=P.filter(p=>!p.turb),md=medi(org.map(p=>+p.met.alc)),T=[...org].sort((a,b)=>b.met.alc-a.met.alc).slice(0,3),n=v=>(+v).toLocaleString('pt-BR'),pb=cfg().pub;
+ return [`Oi! Aqui vão os números do meu perfil em ${fmt(hoje())}/${hoje().slice(0,4)}:`,'',ns.length?`Seguidores: ${n(ns[ns.length-1].seg)}`:'',md?`Visualizações por post: ${n(Math.round(md))} (mediana de ${org.length} posts, sem impulsionar)`:'',...(pb?arr(pb.it).map(([k,v])=>`${k}: ${v}`):[]),T.length?'\nPosts que mais rodaram:':'',...T.map(p=>`- ${p.t}: ${n(p.met.alc)} visualizações${+p.met.comp?', '+n(p.met.comp)+' envios':''}`),'\nAssuntos: '+cfg().pilares.map(p=>p.n).join(', ')].filter(x=>x!=='').join('\n')}
+function retHtml(p){const b=UI.ret;if(!b||b.id!==p.id)return '';return `<div class="rev"><b>Eu sairia em: ${esc(b.sai)}</b><p style="margin:4px 0">${esc(b.motivo)}</p>${arr(b.pontos).map(x=>`<p style="margin:8px 0 0"><b>${esc(x&&x.seg)}</b> ${esc(x&&x.risco)}<br><span class="small">${esc(x&&x.troca)}</span></p>`).join('')}<p class="small" style="margin:8px 0 0">É um palpite pelo roteiro. O gráfico de retenção do Instagram é que confirma.</p></div>`}
+async function pedirRet(){const p=S.posts[UI.open];if(!p||!SAMPLE||UI.busy)return;if(!(p.gancho||p.rot))return toast('Escreva o gancho ou o roteiro primeiro');UI.busy=true;render();
+ try{const r=await SAMPLE.json(`${BIA()}\nAja como uma pessoa rolando o feed com pressa, que não a conhece. Leia o post e diga em que segundo sairia e por quê. Estime a duração pelas cenas. Seja sincero.\nFormato: ${(FMT[p.fmt]||FMT.reels)[1]}\nTítulo: ${p.t}\nGancho: ${p.gancho||'—'}\nRoteiro: ${p.rot||'—'}\nTakes: ${arr(p.tk).map(k=>k.t).join('; ')||'—'}\nResponda só com JSON: {"sai":"segundo ou slide em que sairia, ou 'ficaria até o fim'","motivo":"1 frase","pontos":[até 3 objetos {"seg":"ex.: 0 a 3 s","risco":"por que perde gente","troca":"o que mudar"}]}`,{modelTier:'default'});UI.ret=Object.assign({id:p.id},r||{})}catch(e){errAI(e)}
+ UI.busy=false;render()}
+function caraHtml(p){const b=UI.cara;if(!b||b.id!==p.id)return '';return `<div class="rev"><b>${esc(b.veredito)}</b>${arr(b.trechos).map(x=>`<p style="margin:8px 0 0">"${esc(x&&x.t)}"<br><span class="small">${esc(x&&x.por)}</span></p>`).join('')}${b.limpa&&p.leg?`<button class="opt" data-usecara="1" style="white-space:pre-wrap">📝 Usar esta legenda: ${esc(b.limpa)}</button>`:''}</div>`}
+async function pedirCara(){const p=S.posts[UI.open];if(!p||!SAMPLE||UI.busy)return;if(!(p.leg||p.gancho||p.rot))return toast('Escreva a legenda ou o roteiro primeiro');UI.busy=true;render();
+ try{const o=posts().filter(x=>x.et===5&&x.leg&&x.id!==p.id).slice(-6).map(x=>x.leg.slice(0,300));const r=await SAMPLE.json(`${BIA()}\nDiga se este texto parece escrito por IA: frase pronta, "não é só X, é Y", lista de três adjetivos, travessão, emoji demais, conselho genérico, palavra que ela não usaria. Aponte só o que existe no texto. Depois reescreva a legenda mantendo a ideia, no jeito dela.\nLegendas que ela já publicou: ${JSON.stringify(o)}\nGancho: ${p.gancho||'—'}\nRoteiro: ${p.rot||'—'}\nLegenda: ${p.leg||'—'}\nResponda só com JSON: {"veredito":"1 frase","trechos":[até 4 objetos {"t":"trecho exato","por":"por que soa falso"}],"limpa":"a legenda reescrita, ou vazio se não havia legenda"}`,{modelTier:'default'});UI.cara=Object.assign({id:p.id},r||{})}catch(e){errAI(e)}
+ UI.busy=false;render()}
+function vNumeros(){const ns=Object.values(S.nums).sort((a,b)=>a.d.localeCompare(b.d));
+ const pp=posts().filter(p=>p.et===5&&p.met);const rank=[...pp].sort((a,b)=>(+b.met.alc||0)-(+a.met.alc||0)).slice(0,8);
+ const porF=Object.keys(FMT).map(f=>{const a=pp.filter(p=>p.fmt===f&&+p.met.alc);return [f,a.length?Math.round(a.reduce((s,p)=>s+ +p.met.alc,0)/a.length):null]}).filter(x=>x[1]!=null);
+ const ganho=ns.length>1?ns[ns.length-1].seg-ns[0].seg:null;
+ const A=cfg().analise,nPost=Object.values(S.posts).filter(p=>p.et===5&&p.met&&+p.met.alc).length,lst=x=>`<ul style="margin:0 0 10px;padding-left:20px">${arr(x).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
+ return `<div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))">
+ <section class="card" style="grid-column:1/-1"><h2>O que meus números dizem</h2>${!SAMPLE?'<p class="small" style="margin:0">Essa análise usa o Claude. Abra o app pelo claude.ai e permita a ajuda do Claude para usar.</p>':`<p class="small" style="margin:0 0 10px">O Claude lê os números dos posts publicados e dos seguidores e diz o que está funcionando.${nPost<3?' Fica melhor com as visualizações de pelo menos 3 posts anotadas.':''}</p><button class="btn sm" data-analise="1" ${UI.busy?'disabled':''}>${UI.busy?'Analisando…':A?'Analisar de novo':'Analisar meus números'}</button>`}
+  ${A?`<p style="margin:12px 0 2px">${esc(A.resumo)}</p><p class="small" style="margin:0 0 10px">Análise de ${esc(fmt(A.d))}</p><div class="f2" style="gap:0 24px">${arr(A.funciona).length?`<div><h3>O que está funcionando</h3>${lst(A.funciona)}</div>`:''}${arr(A.testar).length?`<div><h3>Para testar no próximo mês</h3>${lst(A.testar)}</div>`:''}</div>${arr(A.ideias).length?`<h3>Ideias para a fila</h3>${arr(A.ideias).map((x,i)=>`<button class="opt" data-aideia="${i}">+ ${esc(x&&x.t)} <span class="small">· ${esc(x&&x.fmt)} · ${esc(x&&x.pilar)}</span></button>`).join('')}`:''}`:''}
+ </section>
+ <section class="card"><h2>${ganho==null?'Seguidores':`${ganho>=0?'+':''}${ganho} seguidores desde ${esc(fmt(ns[0].d))}`}</h2>
+  <div id="chart">${ns.length>1?'':'<p class="small">Anote seus seguidores uma vez por semana e a curva aparece aqui.</p>'}</div>
+  <form id="fnum" class="f2" style="align-items:end"><div><label for="nm-d">Dia</label><input id="nm-d" type="date" value="${hoje()}"></div><div><label for="nm-s">Seguidores</label><input id="nm-s" type="number" inputmode="numeric" min="0"></div><div><button class="btn" style="margin-top:8px">Anotar</button></div></form>
+  ${ns.length?`<p class="small" style="margin:8px 0 0">Último: ${esc(ns[ns.length-1].seg)} em ${esc(fmt(ns[ns.length-1].d))}. <button class="chip" data-delnum="${esc(ns[ns.length-1].d)}" style="min-height:28px;padding:2px 10px">apagar último</button></p>`:''}
+ </section>
+ <section class="card"><h2>Posts com mais visualizações</h2>
+  ${rank.length?`<div class="tbl"><table><thead><tr><th>Post</th><th class="n">Visualiz.</th><th class="n">Curtidas</th><th class="n">Compart.</th></tr></thead><tbody>${rank.map(p=>`<tr><td><a href="#" data-open="${esc(p.id)}">${esc(p.t)}</a>${p.turb?' <span class="small">· turbinado</span>':''}</td><td class="n">${esc(p.met.alc||'—')}</td><td class="n">${esc(p.met.curt||'—')}</td><td class="n">${esc(p.met.comp||'—')}</td></tr>`).join('')}</tbody></table></div>`:'<p class="small">Quando um post estiver em "Postado", abra ele e anote visualizações, curtidas, salvos e compartilhamentos.</p>'}
+  ${porF.length?`<h3 style="margin-top:14px">Visualizações médias por formato</h3>${porF.map(([f,v])=>{const mx=Math.max(...porF.map(x=>x[1]));return `<div style="display:grid;grid-template-columns:90px minmax(0,1fr) max-content;gap:8px;align-items:center;margin:4px 0"><span>${FMT[f][1]}</span><span style="height:14px;border-radius:7px;background:var(--pink);width:${Math.max(4,v/mx*100)}%"></span><b style="font-variant-numeric:tabular-nums">${v}</b></div>`}).join('')}`:''}
+ </section>
+ ${destHtml()}
+ ${ritmoHtml()}
+ <section class="card"><h2>Mídia kit</h2><p class="small" style="margin:0 0 8px">Um texto pronto com seus números de hoje, pra mandar quando alguém pedir.</p><p style="white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 10px">${esc(kitTxt())}</p><button class="btn sm" data-kit="1">Copiar mídia kit</button></section>
+ ${cfg().pub?`<section class="card"><h2>Seu público</h2><p class="small" style="margin:0 0 8px">Do painel do Instagram, ${esc(cfg().pub.d||'')}.</p>${(cfg().pub.it||[]).map(([k,v])=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)"><span>${esc(k)}</span><b style="text-align:right">${esc(v)}</b></div>`).join('')}</section>`:''}
+ </div>`}
+function drawChart(){const el=$('#chart');const ns=Object.values(S.nums).sort((a,b)=>a.d.localeCompare(b.d));if(!el||ns.length<2)return;
+ const W=el.clientWidth||300,H=170,m={l:8,r:52,t:14,b:22};const xs=ns.map(n=>pd(n.d).getTime()),ys=ns.map(n=>+n.seg);
+ const x0=Math.min(...xs),x1=Math.max(...xs),lo=Math.min(...ys),hi=Math.max(...ys),sp=Math.max(1,hi-lo);
+ const X=t=>m.l+(t-x0)/(x1-x0||1)*(W-m.l-m.r),Y=v=>m.t+(1-(v-lo+sp*.1)/(sp*1.2))*(H-m.t-m.b);
+ const pts=ns.map((n,i)=>[X(xs[i]),Y(ys[i])]);const L=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join('');
+ const last=pts[pts.length-1];
+ el.innerHTML=`<svg class="chart" viewBox="0 0 ${W} ${H}"><path d="${L}L${last[0]},${H-m.b}L${pts[0][0]},${H-m.b}Z" fill="color-mix(in srgb,var(--pink) 18%,transparent)"/><path d="${L}" fill="none" stroke="var(--pink)" stroke-width="3" stroke-linejoin="round"/><circle cx="${last[0]}" cy="${last[1]}" r="5" fill="var(--pink)"/><text x="${last[0]+8}" y="${last[1]+4}" style="fill:var(--ink);font-weight:800">${ys[ys.length-1]}</text><text x="${m.l}" y="${H-4}">${esc(fmt(ns[0].d))}</text><text x="${W-m.r}" y="${H-4}" text-anchor="end">${esc(fmt(ns[ns.length-1].d))}</text></svg>`}
+
+function sheetHtml(){const p=S.posts[UI.open];if(!p)return'';const c=cfg();const ai=UI.ai;
+ return `<div class="sheet" data-close="1"><div role="dialog" aria-label="Editar post">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">${p.et===5?'Post publicado':'Post em produção'}</h2><button class="btn sm alt" data-close="1">Fechar</button></div>
+ <label for="p-t">Título da ideia</label><input id="p-t" data-f="t" value="${esc(p.t)}">
+ <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px" aria-label="Passos do post">${[['Brief',p.obj||p.pub],['Gancho',p.gancho],['Roteiro',p.rot],['Legenda',p.leg],['Takes',(p.tk||[]).length&&(p.tk||[]).every(k=>k.ok)]].map(([n,ok],i)=>`<button class="tag passo" data-passo="${['p-obj','p-g','p-r','p-l','tk-t'][i]}" style="${ok?'background:var(--grad);color:#fff':''}">${ok?'✓':i+1} ${n}</button>`).join('')}${SAMPLE&&p.et<5?(()=>{const nx=[['brief','Brief',!(p.obj||p.pub)],['gancho','4 ganchos',!p.gancho],['rot','Roteiro',!p.rot],['leg','Legenda',!p.leg],['tk','Takes',!(p.tk||[]).length]].find(x=>x[2]);return nx?`<button class="btn sm" data-prox="${nx[0]}" ${UI.busy?'disabled':''}>✨ Próximo passo: ${nx[1]}</button>`:'<span class="tag" style="align-self:center">Passo a passo completo ✓</span>'})():''}</div>
+ <label>Etapa</label><div class="steps">${ETAPAS.map((e,i)=>`<button class="${p.et===i?'on':''}" data-et="${i}">${e}</button>`).join('')}</div>
+ <div class="lab"><b style="font-size:14px">1 · Brief</b>${aiBtn('brief','Sugerir')}</div>${cpHtml('brief')}<div class="f2"><div><label for="p-obj" style="margin-top:4px">Objetivo do post</label><select id="p-obj" data-f="obj">${['','Alcançar gente nova','Ser salvo','Ser compartilhado','Gerar comentários','Ganhar seguidores','Publi / vender'].map(o=>`<option value="${o}" ${(p.obj||'')===o?'selected':''}>${o||'Escolha um objetivo'}</option>`).join('')}</select></div><div><label for="p-pub" style="margin-top:4px">Pra quem é</label><input id="p-pub" data-f="pub" value="${esc(p.pub||'')}" placeholder="ex.: quem começou no pole agora"></div></div>
+ <div class="f2"><div><label for="p-fmt">Formato</label><select id="p-fmt" data-f="fmt">${Object.entries(FMT).map(([k,v])=>`<option value="${k}" ${p.fmt===k?'selected':''}>${v[1]}</option>`).join('')}</select></div>
+ <div><label for="p-rede">Rede</label><select id="p-rede" data-f="rede">${[['instagram','Instagram'],['tiktok','TikTok']].map(([k,v])=>`<option value="${k}" ${(p.rede||'instagram')===k?'selected':''}>${v}</option>`).join('')}</select></div>
+ <div><label for="p-pil">Pilar</label><select id="p-pil" data-f="pilar"><option value="">Sem pilar</option>${c.pilares.map(x=>`<option ${p.pilar===x.n?'selected':''}>${esc(x.n)}</option>`).join('')}</select></div>
+ <div><label for="p-data">Dia de postar</label><input id="p-data" type="date" data-f="data" value="${esc(p.data||'')}"></div>
+ <div><label for="p-grav">Dia de gravar</label><input id="p-grav" type="date" data-f="grav" value="${esc(p.grav||'')}"></div>
+ ${c.contas.length<2?'':`<div><label for="p-conta">Conta</label><select id="p-conta" data-f="conta">${c.contas.map(x=>`<option ${p.conta===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div>`}</div>
+ <div class="lab"><label for="p-g">2 · Gancho (os 3 primeiros segundos)</label>${aiBtn('gancho',p.gancho?'Melhorar':'Escrever')}</div><input id="p-g" data-f="gancho" value="${esc(p.gancho||'')}" placeholder="a frase que faz parar de rolar">${cpHtml('gancho')}<details id="moldes" style="margin-top:6px"><summary class="small" style="cursor:pointer;padding:8px 0">Moldes de gancho pra preencher</summary>${MOLDES.map((m,i)=>`<button class="opt" data-molde="${i}">${esc(m)}</button>`).join('')}</details>${doisHtml(p)}
+  <div><label for="p-est">Estilo de edição</label><select id="p-est" data-f="estilo"><option value="">Escolher depois</option>${estilos().map(e=>`<option value="${esc(e.id)}" ${p.estilo===e.id?'selected':''}>${esc(e.n)}</option>`).join('')}</select></div>
+ <div class="lab"><label for="p-r">3 · Roteiro (fala e texto na tela)</label>${aiBtn('rot',p.rot?'Melhorar':'Escrever')}</div><textarea id="p-r" data-f="rot" placeholder="cena a cena: 🎥 o que aparece · 🗣 fala · 🔤 texto na tela">${esc(p.rot||'')}</textarea>${cpHtml('rot')}
+ 
+ <div class="lab"><label for="p-l">4 · Legenda</label>${aiBtn('leg',p.leg?'Melhorar':'Escrever')}</div><textarea id="p-l" data-f="leg">${esc(p.leg||'')}</textarea>${cpHtml('leg')}
+ <label for="p-h">Hashtags</label><input id="p-h" data-f="hash" value="${esc(p.hash||'')}">
+ ${c.tags.length?`<div class="chips" style="margin-top:6px">${c.tags.map((g,i)=>`<button class="chip" data-addtag="${i}" style="min-height:30px;padding:3px 10px">+ ${esc(g.n)}</button>`).join('')}</div>`:''}
+  ${tkHtml(p)}${legCheck(p)}
+ <div class="lab"><label>5 · Takes para gravar</label>${aiBtn('tk','Listar')}</div>${cpHtml('tk')}${(p.tk||[]).map((k,i)=>`<div class="tk"><input type="checkbox" data-tk="${i}" ${k.ok?'checked':''} aria-label="feito"><span style="flex:1;${k.ok?'text-decoration:line-through;color:var(--mute)':''}">${esc(k.t)}</span><button class="chip" data-tkdel="${i}" style="min-height:28px;padding:2px 9px" aria-label="apagar take">×</button></div>`).join('')}
+ <form id="ftk" style="display:flex;gap:6px;margin-top:4px"><input id="tk-t" placeholder="ex.: plano aberto da praia"><button class="btn sm">+</button></form>
+ <label for="p-n">Anotações</label><textarea id="p-n" data-f="nota" style="min-height:60px">${esc(p.nota||'')}</textarea>
+  ${p.fmt==='stories'?'':carBtn(p)}
+ ${SAMPLE?`<div class="ai"><b>✨ Ajuda do Claude</b><div class="chips" style="margin-top:8px"><button class="btn sm" data-ai="1" ${UI.busy?'disabled':''}>Sugerir gancho, legenda e hashtags</button><button class="btn sm" data-banca="1" ${UI.busy?'disabled':''}>Banca antes de postar</button><button class="btn sm" data-ret="1" ${UI.busy?'disabled':''}>Em que segundo eu sairia?</button><button class="btn sm" data-cara="1" ${UI.busy?'disabled':''}>Tem cara de IA?</button><button class="btn sm" data-adapt="1" ${UI.busy?'disabled':''}>Adaptar para Stories e TikTok</button></div>${UI.busy?'<p class="small" style="margin:8px 0 0">Pensando…</p>':''}
+  ${ai&&ai.id===p.id?`<p class="small" style="margin:8px 0 0">Toque para usar:</p>${(ai.ganchos||[]).map((g,i)=>`<button class="opt" data-useg="${i}">🎣 ${esc(g)}</button>`).join('')}${ai.legenda?`<button class="opt" data-usel="1">📝 ${esc(ai.legenda)}</button>`:''}${ai.hashtags?`<button class="opt" data-useh="1"># ${esc(ai.hashtags)}</button>`:''}${(ai.takes||[]).length?`<button class="opt" data-uset="1">🎬 Takes: ${esc(ai.takes.join(' · '))}</button>`:''}`:''}${bancaHtml(p)}${retHtml(p)}${caraHtml(p)}${adaptHtml(p)}</div>`:''}
+ ${p.et===5?`<h3 style="margin-top:16px">Números deste post</h3><div class="f2">${[['alc','Visualizações'],['curt','Curtidas'],['com','Comentários'],['salv','Salvos'],['comp','Compartilhamentos']].map(([k,n])=>`<div><label for="m-${k}">${n}</label><input id="m-${k}" type="number" inputmode="numeric" min="0" data-m="${k}" value="${esc((p.met||{})[k]||'')}"></div>`).join('')}</div>${perfHtml(p)}${nv(p,'alc')?`<div class="ai"><b>E agora, o que fazer com ele?</b>${destChips(p)}</div>`:''}`:''}${parecidos(p)}
+ <div style="display:flex;justify-content:space-between;gap:8px;margin-top:18px;flex-wrap:wrap">${p.et<5?`<button class="btn" data-et="${p.et+1}">Avançar para ${ETAPAS[p.et+1]} →</button>`:'<span></span>'}<span style="display:flex;gap:6px;flex-wrap:wrap">${p.et<5?`<button class="btn alt" data-pausa="1">${p.pausa?'▶ Voltar pra fila':'⏸ Deixar pra depois'}</button>`:''}<button class="btn alt" data-delpost="1">${UI.confirm?'Toque de novo para apagar':'Apagar post'}</button></span></div>
+ </div></div>`}
+
+function bancaHtml(p){const b=UI.banca;if(!b||b.id!==p.id)return '';
+ return `<div class="rev"><b>Banca</b><p style="margin:4px 0">${esc(b.veredito)}</p>${b.forte?`<p class="small" style="margin:0 0 6px">✓ ${esc(b.forte)}</p>`:''}${arr(b.problemas).map(x=>`<p style="margin:8px 0 0"><b>${esc(x&&x.p)}</b><br><span class="small">${esc(x&&x.como)}</span></p>`).join('')}${b.gancho?`<button class="opt" data-usegalt="1">🎣 Usar este gancho: ${esc(b.gancho)}</button>`:''}</div>`}
+function adaptHtml(p){const a=UI.adapt;if(!a||a.id!==p.id)return '';const t=a.tiktok;
+ return `<div class="rev">${arr(a.stories).length?`<b>Stories</b><ol style="margin:4px 0;padding-left:20px">${arr(a.stories).map(s=>`<li>${esc(s)}</li>`).join('')}</ol><button class="opt" data-mkst="1">+ Criar estes Stories na fila</button>`:''}${t?`<b style="display:block;margin-top:10px">TikTok</b><p class="small" style="margin:2px 0">🎣 ${esc(t.gancho)}<br>📝 ${esc(t.legenda)}<br># ${esc(t.hashtags)}</p><button class="opt" data-savetk="1">Guardar na legenda do TikTok</button>`:''}</div>`}
+const errAI=e=>toast(e&&e.code==='not_granted'?'Ajuda do Claude não liberada':e&&e.code==='rate_limited'?'Muitos pedidos, tenta daqui a pouco':'Não deu agora, tenta de novo');
+const BIA0='Você ajuda a Bia, estudante de Fisioterapia e Educação Física em Viçosa (MG), que também trabalha com audiovisual, com o Instagram dela. Escreva em português do Brasil, tom leve, próximo e direto.';
+const prefTxt=()=>cfg().prefs?'\nO que ela NÃO quer, respeite sempre: '+cfg().prefs:'';
+const BIA=()=>BIA0+sobreTxt()+prefTxt();
+async function pedirBanca(){const p=S.posts[UI.open];if(!p||!SAMPLE||UI.busy)return;if(!(p.gancho||p.rot||p.leg))return toast('Escreva o gancho, o roteiro ou a legenda primeiro');UI.busy=true;render();
+ try{const r=await SAMPLE.json(`${BIA()} Agora você é uma banca exigente e gentil que avalia o post antes de ela postar. Não reescreva tudo: aponte o que melhorar e como.
+Formato: ${(FMT[p.fmt]||FMT.reels)[1]}
+Pilar: ${p.pilar||'—'}
+Gancho: ${p.gancho||'—'}
+Roteiro: ${p.rot||'—'}
+Legenda: ${p.leg||'—'}
+Responda só com JSON: {"veredito":"uma frase","forte":"o que já está bom, em uma frase","problemas":[3 objetos {"p":"problema de gancho, clareza, ritmo ou chamada","como":"como corrigir, em uma frase"}],"gancho":"uma versão mais forte do gancho, curta"}`,{modelTier:'default'});UI.banca=Object.assign({id:p.id},r||{})}catch(e){errAI(e)}
+ UI.busy=false;render()}
+async function pedirAdapt(){const p=S.posts[UI.open];if(!p||!SAMPLE||UI.busy)return;UI.busy=true;render();
+ try{const r=await SAMPLE.json(`${BIA()} Adapte este post para outras redes, sem perder a ideia.
+Ideia: ${p.t}
+Formato original: ${(FMT[p.fmt]||FMT.reels)[1]}
+Gancho: ${p.gancho||'—'}
+Roteiro: ${p.rot||'—'}
+Legenda: ${p.leg||'—'}
+Responda só com JSON: {"stories":[3 a 5 telas em ordem, cada uma dizendo o texto e o que aparece, com uma enquete ou caixinha de pergunta em uma delas e chamada para o post na última],"tiktok":{"gancho":"gancho falado nos 2 primeiros segundos","legenda":"legenda curta","hashtags":"4 a 6 hashtags"}}`,{modelTier:'quick'});UI.adapt=Object.assign({id:p.id},r||{})}catch(e){errAI(e)}
+ UI.busy=false;render()}
+async function pedirAnalise(){if(!SAMPLE||UI.busy)return;UI.busy=true;render();
+ try{const pp=Object.values(S.posts).filter(p=>p.et===5).map(p=>{const m=p.met||{},n=k=>+m[k]||null;return {titulo:p.t,formato:(FMT[p.fmt]||FMT.reels)[1],pilar:p.pilar||'',data:p.data||'',gancho:p.gancho||'',turbinado:!!p.turb,visualizacoes:n('alc'),curtidas:n('curt'),comentarios:n('com'),salvos:n('salv'),compartilhamentos:n('comp')}});
+  const seg=Object.values(S.nums).sort((a,b)=>a.d.localeCompare(b.d)).map(n=>({dia:n.d,seguidores:n.seg}));
+  const r=await SAMPLE.json(`${BIA()} Analise os números do perfil dela. Baseie-se só nestes dados e não invente números. Se houver poucos dados, diga isso no resumo e diga o que anotar.
+Pilares do perfil: ${cfg().pilares.map(p=>p.n).join(', ')}
+Posts publicados: ${JSON.stringify(pp)}
+Seguidores ao longo do tempo: ${JSON.stringify(seg)}
+Responda só com JSON: {"resumo":"2 frases sobre o momento do perfil","funciona":[até 3 padrões que os dados mostram, citando posts ou números],"testar":[3 experimentos concretos para o próximo mês],"ideias":[3 objetos {"t":"título curto de post","fmt":"reels, carrossel, foto ou stories","pilar":"um dos pilares"}]}`,{modelTier:'default'});
+  if(r)await putCfg({analise:Object.assign({d:hoje()},r)})}catch(e){errAI(e)}
+ UI.busy=false;render()}
+
+function render(ks){
+ $('#contas').innerHTML=cfg().contas.length<2?'':['todas',...cfg().contas].map(c=>`<button class="chip ${UI.conta===c?'on':''}" data-conta="${esc(c)}">${c==='todas'?'Todas as contas':esc(c)}</button>`).join('');
+ $('#nav').innerHTML=TABS.map(([k,n])=>`<button class="${UI.tab===k?'on':''}" data-tab="${k}">${n}</button>`).join('');
+ const act=document.activeElement,aid=act&&act.id&&$('#view').contains(act)?act.id:null;
+ if(!(aid&&/^(sv-|tg-|ct-|pl-|nm-|pb-|pk-|fr-|tr-|mu-|pf-|gr-|so-|id-|es-)/.test(aid))){
+  $('#view').innerHTML=({planejar:vPlanejar,gravar:vGravar,ideias:vIdeias,musicas:vMusicas,salvos:vSalvos,publis:vPublis,banco:vBanco,numeros:vNumeros}[UI.tab]||vPlanejar)();
+  if(UI.tab==='numeros')drawChart()}
+ const sh=$('#sheet');const sa=document.activeElement;const inSheet=sh.contains(sa)&&sa.dataset&&(sa.dataset.f||sa.dataset.m||sa.id==='tk-t');
+ if(!UI.open)sh.innerHTML='';else if(!inSheet&&!(ks&&sh.firstChild))sh.innerHTML=sheetHtml();
+}
+function novo(extra){const p=Object.assign({id:nid(),t:'Nova ideia',et:0,fmt:'reels',pilar:'',data:'',conta:UI.conta==='todas'?cfg().contas[0]:UI.conta,tk:[],d0:hoje()},extra||{});UI.open=p.id;UI.ai=null;put('posts',p);setTimeout(()=>{const i=$('#p-t');if(i){i.focus();i.select()}},50)}
+const upd=(patch)=>{const p=S.posts[UI.open];if(p)put('posts',Object.assign({},p,patch))};
+async function pedirAI(){const p=S.posts[UI.open];if(!p||!SAMPLE||UI.busy)return;UI.busy=true;render();
+ try{const r=await SAMPLE.json(`Você ajuda a Bia, estudante de Fisioterapia e Educação Física em Viçosa (MG), que também trabalha com audiovisual, a planejar posts de Instagram. Escreva em português do Brasil, tom leve, próximo e natural, sem exageros.
+Ideia: ${p.t}
+Formato: ${(FMT[p.fmt]||FMT.reels)[1]}
+Pilar: ${p.pilar||'—'}
+Objetivo: ${p.obj||'—'}
+Público: ${p.pub||'—'}
+Anotações e roteiro: ${(p.nota||'')+' '+(p.rot||'')}
+${prefTxt()}
+Responda só com JSON: {"ganchos":[3 frases curtas para os 3 primeiros segundos],"legenda":"legenda de até 3 frases curtas, terminando com uma chamada para salvar ou comentar, com no máximo 2 emojis","hashtags":"8 a 12 hashtags relevantes em uma linha","takes":[4 a 6 takes curtos para gravar]}`,{modelTier:'quick'});
+  UI.ai=Object.assign({id:p.id},r||{})}catch(e){toast(e&&e.code==='not_granted'?'Ajuda do Claude não liberada':'Não deu agora, tenta de novo')}
+ UI.busy=false;render()}
+async function copiar(t){try{await navigator.clipboard.writeText(t);toast('Copiado!')}catch(e){toast('Não consegui copiar')}}
+
+document.addEventListener('click',e=>{flush();const b=e.target.closest('button,a[data-open],.sheet');if(!b)return;const d=b.dataset;
+ if(b.classList.contains('sheet')){if(e.target===b){UI.open=null;UI.confirm=false;render()}return}
+ if(d.tab){UI.tab=d.tab;try{history.replaceState(null,'','#'+d.tab)}catch(x){}render();return}
+ if(d.conta){UI.conta=d.conta;render();return}
+ if(d.etapa!==undefined){UI.etapa=d.etapa===''?null:+d.etapa;UI.tab='ideias';UI.iv='lista';render();return}
+ if(d.open){e.preventDefault();UI.open=d.open;UI.ai=null;UI.cp=null;UI.confirm=false;render();const sd=$('#sheet [role=dialog]');if(sd)sd.scrollTop=0;return}
+ if(d.new){novo();return}
+ if(d.newd){novo({data:d.newd});return}
+ if(d.vis){UI.vis=d.vis;render();return}
+ if(d.iv){UI.iv=d.iv;render();return}
+ if(d.adv){const p=S.posts[d.adv];if(p&&p.et<5){put('posts',Object.assign({},p,{et:p.et+1}));toast(p.et+1===5?'Postado! 🎉':'→ '+ETAPAS[p.et+1])}return}
+ if(d.mesnav!==undefined){const n=+d.mesnav;if(!n){UI.mes=null;UI.mdia=hoje()}else{const [y,mo]=(UI.mes||hoje().slice(0,7)).split('-').map(Number),x=new Date(y,mo-1+n,1);UI.mes=x.getFullYear()+'-'+pad(x.getMonth()+1);UI.mdia=null}render();return}
+ if(d.mdia){UI.mdia=UI.mdia===d.mdia?null:d.mdia;render();return}
+ if(d.pub){UI.tab='publis';UI.open=null;try{history.replaceState(null,'','#publis')}catch(x){}render();return}
+ if(d.analise){pedirAnalise();return}
+ if(d.aideia!==undefined){const x=arr(cfg().analise&&cfg().analise.ideias)[+d.aideia];if(x)novo({t:String(x.t||'Nova ideia').slice(0,90),fmt:FMT[x.fmt]?x.fmt:'reels',pilar:cfg().pilares.some(q=>q.n===x.pilar)?x.pilar:''});return}
+ if(d.cp){pedirCampo(d.cp);return}
+ if(d.cpf){pedirCampo(d.cpf,'perf');return}
+ if(d.cpuse!==undefined){const r=UI.cp,p=S.posts[UI.open];if(!r||!p)return;const o=arr(r.opts);
+  if(r.c==='tk'){upd({tk:[...(p.tk||[]),...o.map(t=>({t:String(t),ok:false}))]});UI.cp=null;toast('Takes adicionados');return}
+  const x=o[+d.cpuse];if(x==null)return;
+  if(r.c==='brief'){upd({obj:OBJS.includes(x.obj)?x.obj:(p.obj||''),pub:String(x.pub||'')});UI.cp=null;return}
+  if(r.at==='perf'){copiar(String(x));return}
+  upd({[r.c]:String(x)});UI.cp=null;toast('Usado ✓');return}
+ if(d.passo){const el=$('#'+d.passo);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>el.focus({preventScroll:true}),350)}return}
+ if(d.temas){pedirTemas();return}
+ if(d.corr){pedirCorr();return}
+ if(d.pausa){const p=S.posts[UI.open];if(!p)return;upd({pausa:!p.pausa});toast(p.pausa?'Voltou pra fila':'Guardado pra depois ⏸');return}
+ if(d.mhoje){const L=Object.values(S.musicas),g=[x=>x.et===1||x.et===2,x=>x.et===3,x=>!x.et];let c=[];for(const f of g){c=L.filter(f);if(c.length)break}if(!c.length)return toast('Adicione uma música primeiro');const o=c.length>1?c.filter(x=>x.id!==UI.mhoje):c;UI.mhoje=o[Math.floor(Math.random()*o.length)].id;render();return}
+ if(d.muset){const i=d.muset.lastIndexOf('|'),m=S.musicas[d.muset.slice(0,i)];if(m)put('musicas',Object.assign({},m,{et:+d.muset.slice(i+1)}));return}
+ if(d.mudel){if(UI.cmus!==d.mudel){UI.cmus=d.mudel;render();return}UI.cmus=null;if(UI.mhoje===d.mudel)UI.mhoje=null;del('musicas',d.mudel);return}
+ if(d.mupost){const m=S.musicas[d.mupost];if(!m)return;const id=nid();put('musicas',Object.assign({},m,{post:id}));novo({id,t:m.nome+(m.artista?' ('+m.artista+')':''),pilar:cfg().pilares.some(q=>q.n==='Dança')?'Dança':'',fmt:'reels',nota:'Uma música só: '+m.nome+'. Primeiro aprender, depois colocar personalidade.'+(m.dc?'\nCrédito: dc '+m.dc:'')});return}
+ if(d.prox){const m={brief:'p-obj',gancho:'p-g',rot:'p-r',leg:'p-l',tk:'tk-t'},el=$('#'+m[d.prox]);if(el)el.scrollIntoView({behavior:'smooth',block:'center'});pedirCampo(d.prox);return}
+ if(d.trend){pedirTrend();return}
+ if(d.trsug){const T=Object.assign({tags:[],it:{}},cfg().trend),k=trTag(d.trsug);if(!arr(T.tags).includes(k))putCfg({trend:Object.assign({},T,{tags:[...arr(T.tags),k]})});return}
+ if(d.trdel){const T=Object.assign({tags:[],it:{}},cfg().trend),it=Object.assign({},T.it);delete it[d.trdel];putCfg({trend:{tags:arr(T.tags).filter(x=>x!==d.trdel),it}});return}
+ if(d.trsave){const T=Object.assign({tags:[],it:{}},cfg().trend),a=(T.it||{})[d.trsave];if(!a)return;putCfg({trend:Object.assign({},T,{it:Object.assign({},T.it,{[d.trsave]:Object.assign({},a,{ok:1})})})});novo({et:0,t:String(a.t||d.trsave).slice(0,90),fmt:FMT[a.fmt]?a.fmt:'reels',pilar:cfg().pilares.some(q=>q.n===a.pilar)?a.pilar:'',hash:d.trsave,nota:'Tendência '+d.trsave+'\nPor que combina: '+a.porque+'\nÂngulo: '+a.angulo});toast('Salvo como ideia 💡');return}
+ if(d.tema!==undefined){const T=cfg().temas,x=T&&arr(T.it)[+d.tema];if(!x)return;const it=arr(T.it).map((y,i)=>i===+d.tema?Object.assign({},y,{ok:1}):y);putCfg({temas:Object.assign({},T,{it})});novo({t:String(x.t||'Nova ideia').slice(0,90),fmt:FMT[x.fmt]?x.fmt:'reels',pilar:cfg().pilares.some(q=>q.n===x.pilar)?x.pilar:'',nota:x.porque?'Por que agora: '+x.porque:''});return}
+ if(d.banca){pedirBanca();return}
+ if(d.ret){pedirRet();return}
+ if(d.cara){pedirCara();return}
+ if(d.usecara){if(UI.cara)upd({leg:String(UI.cara.limpa)});toast('Legenda trocada ✓');return}
+ if(d.molde!==undefined){upd({gancho:MOLDES[+d.molde]});toast('Agora troque o que está entre [ ]');return}
+ if(d.grcp){copiar(grTxt());return}
+ if(d.grdia){pedirDia();return}
+ if(d.kit){copiar(kitTxt());return}
+ if(d.adapt){pedirAdapt();return}
+ if(d.usegalt){if(UI.banca)upd({gancho:String(UI.banca.gancho)});return}
+ if(d.mkst){const p=S.posts[UI.open],a=UI.adapt;if(!p||!a)return;novo({t:'Stories: '+p.t,fmt:'stories',pilar:p.pilar||'',data:p.data||'',rot:arr(a.stories).map((s,i)=>'Tela '+(i+1)+': '+s).join('\n')});toast('Stories criados na fila');return}
+ if(d.savetk){const p=S.posts[UI.open],t=UI.adapt&&UI.adapt.tiktok;if(!p||!t)return;UI.ltk=true;upd({legtk:t.legenda||'',hashtk:t.hashtags||'',nota:((p.nota?p.nota+'\n\n':'')+'Começo no TikTok: '+(t.gancho||'')).trim()});toast('Guardado na legenda do TikTok');return}
+ if(d.pubpost){const o=S.publis[d.pubpost];if(o)novo({t:'Publi '+o.marca,data:o.prazo||'',nota:('Entregas: '+(o.ent||'')+(o.nota?'\n'+o.nota:'')).trim()});return}
+ if(d.fcopy){const o=S.publis[d.fcopy];if(o)copiar(cobrTxt(o));return}
+ if(d.delpub){if(UI.cpub!==d.delpub){UI.cpub=d.delpub;render();return}UI.cpub=null;del('publis',d.delpub);return}
+ if(d.close){UI.open=null;UI.confirm=false;render();return}
+ if(d.et){upd({et:+d.et});if(+d.et===5)toast('Postado! 🎉');return}
+ if(d.tkdel){const p=S.posts[UI.open];const tk=[...(p.tk||[])];tk.splice(+d.tkdel,1);upd({tk});return}
+ if(d.addtag){const p=S.posts[UI.open];const t=cfg().tags[+d.addtag].t;upd({hash:((p.hash||'')+' '+t).trim()});return}
+ if(d.ai){pedirAI();return}
+ if(d.useg){upd({gancho:UI.ai.ganchos[+d.useg]});return}
+ if(d.usel){const p=S.posts[UI.open];upd({leg:p.leg?p.leg+'\n\n'+UI.ai.legenda:UI.ai.legenda});return}
+ if(d.useh){upd({hash:UI.ai.hashtags});return}
+ if(d.uset){const p=S.posts[UI.open];upd({tk:[...(p.tk||[]),...UI.ai.takes.map(t=>({t,ok:false}))]});return}
+ if(d.delpost){if(!UI.confirm){UI.confirm=true;render();return}const id=UI.open;UI.open=null;UI.confirm=false;del('posts',id);return}
+ if(d.virar){const s=S.salvos[d.virar];put('salvos',Object.assign({},s,{virou:true}));novo({t:s.nota||'Ideia de '+(s.perfil||'inspiração'),nota:'Inspiração: '+(s.perfil||'')+' '+(s.url||'')});return}
+ if(d.delsv){del('salvos',d.delsv);return}
+ if(d.copy){const c=cfg();copiar(d.copy[0]==='t'?c.tags[+d.copy.slice(1)].t:c.ctas[+d.copy.slice(1)]);return}
+ if(d.deltag){const t=[...cfg().tags];t.splice(+d.deltag,1);putCfg({tags:t});return}
+ if(d.delcta){const t=[...cfg().ctas];t.splice(+d.delcta,1);putCfg({ctas:t});return}
+ if(d.delpil){const t=[...cfg().pilares];t.splice(+d.delpil,1);putCfg({pilares:t});return}
+ if(d.delnum){del('nums',d.delnum);return}
+});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+ if(d.pk){const i=d.pk.lastIndexOf(':'),id=d.pk.slice(0,i),f=d.pk.slice(i+1),o=S.publis[id];if(!o)return;let v=t.value;if(f==='st'||f==='valor')v=+v||0;t.blur();put('publis',Object.assign({},o,{[f]:v}));return}
+ if(d.f||d.m){live(t);flush();return}
+ if(d.gtk){const i=d.gtk.lastIndexOf('|'),p=S.posts[d.gtk.slice(0,i)],n=+d.gtk.slice(i+1);if(!p)return;const ok=t.checked;t.blur();put('posts',Object.assign({},p,{tk:(p.tk||[]).map((k,j)=>j===n?Object.assign({},k,{ok}):k)}));return}
+ if(d.tk){const p=S.posts[UI.open];const tk=(p.tk||[]).map((k,i)=>i===+d.tk?Object.assign({},k,{ok:t.checked}):k);upd({tk});t.blur();return}
+ if(d.musp){const m=S.musicas[d.musp],u=t.value.trim();if(!m)return;if(u&&!/^https:\/\/open\.spotify\.com\//.test(u)){toast('Cole um link do Spotify (open.spotify.com)');return}t.blur();put('musicas',Object.assign({},m,{sp:u}));toast(u?'Link salvo 🎵':'Link tirado');return}
+ if(d.pcor){const ps=cfg().pilares.map((p,i)=>i===+d.pcor?{n:p.n,c:t.value}:p);putCfg({pilares:ps})}
+});
+let TMR=null,PEND=null;
+function live(t){const p=S.posts[UI.open];if(!p)return;const d=t.dataset;const n=d.f?Object.assign({},p,{[d.f]:t.value}):Object.assign({},p,{met:Object.assign({},p.met,{[d.m]:t.value})});S.posts[p.id]=n;PEND=p.id;clearTimeout(TMR);TMR=setTimeout(flush,700)}
+function flush(){clearTimeout(TMR);if(!PEND)return;const p=S.posts[PEND];PEND=null;if(p)put('posts',p,true)}
+document.addEventListener('input',e=>{const d=e.target.dataset;if(d&&(d.f||d.m))live(e.target)});
+window.addEventListener('pagehide',flush);
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.id,v=id=>($('#'+id)?.value||'').trim();
+ if(f==='fsalvo'){if(!v('sv-url')&&!v('sv-nota'))return toast('Cole um link ou escreva uma nota');put('salvos',{id:nid(),url:v('sv-url'),perfil:v('sv-perfil'),tipo:v('sv-tipo'),nota:v('sv-nota'),d:hoje()});document.activeElement.blur();setTimeout(render)}
+ if(f==='ftag'){if(!v('tg-t'))return;putCfg({tags:[...cfg().tags,{n:v('tg-n')||'Grupo',t:v('tg-t')}]});document.activeElement.blur();setTimeout(render)}
+ if(f==='fcta'){if(!v('ct-t'))return;putCfg({ctas:[...cfg().ctas,v('ct-t')]});document.activeElement.blur();setTimeout(render)}
+ if(f==='fpil'){if(!v('pl-n'))return;const cores=['#d8246f','#7b3fb5','#e8600c','#0f8f8a','#3b5bd6','#c2417f','#5a8f1f'];putCfg({pilares:[...cfg().pilares,{n:v('pl-n'),c:cores[cfg().pilares.length%cores.length]}]});document.activeElement.blur();setTimeout(render)}
+ if(f==='ftr'){const k=trTag(v('tr-t'));if(k.length<2)return;const T=Object.assign({tags:[],it:{}},cfg().trend);$('#tr-t').value='';document.activeElement.blur();if(!arr(T.tags).includes(k))putCfg({trend:Object.assign({},T,{tags:[...arr(T.tags),k]})});return}
+ if(f==='fmus'){if(!v('mu-n'))return toast('Escreva o nome da música');const o={id:nid(),nome:v('mu-n').slice(0,80),artista:v('mu-a').slice(0,80),dc:v('mu-d').slice(0,60),et:0,d0:hoje()};document.activeElement.blur();put('musicas',o);toast('Música adicionada 🎵');return}
+ if(f==='fprefs'){document.activeElement.blur();putCfg({prefs:v('pf-t').slice(0,1500)});toast('Salvo');return}
+ if(f==='ffcfg'){document.activeElement.blur();putCfg({freela:{nome:v('fr-nome'),pix:v('fr-pix')}});toast('Salvo');return}
+ if(f==='fpub'){if(!v('pb-m'))return toast('Escreva o nome da marca ou do cliente');const o={id:nid(),marca:v('pb-m').slice(0,80),ent:v('pb-e').slice(0,200),valor:+v('pb-v')||0,prazo:v('pb-d'),st:0,nota:'',d0:hoje()};document.activeElement.blur();put('publis',o);toast('Parceria anotada 💼')}
+ if(f==='fnum'){const s=v('nm-s'),dd=v('nm-d');if(!s||!dd)return;document.activeElement.blur();put('nums',{id:dd,d:dd,seg:+s})}
+ if(f==='ftk'){const t=v('tk-t');if(!t)return;const p=S.posts[UI.open];$('#tk-t').value='';upd({tk:[...(p.tk||[]),{t,ok:false}]});$('#tk-t').focus()}
+});
+document.addEventListener('focusout',()=>setTimeout(()=>{if(!document.activeElement||document.activeElement===document.body)render()},0));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&UI.open){UI.open=null;render()}});
+const fromHash=()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h))UI.tab=h};
+window.addEventListener('hashchange',()=>{fromHash();render()});
+window.addEventListener('resize',()=>{if(UI.tab==='numeros')drawChart()});
+
+/* ===== Estúdio: sobre você, dia, destino dos posts, dois começos, estilos, visual, carrossel ===== */
+const SO=[['quem','Quem é você','Em poucas linhas, como você se apresentaria.'],['publico','Quem você quer que te siga',''],['historias','Suas histórias','Momentos seus que podem virar post.'],['metas','Metas do Instagram',''],['frases','Frases que são a sua cara','Jeitos de falar que você usa de verdade.'],['grava','Como você grava','Lugar, celular, tempo, luz.']];
+const SO0={quem:'Dança e dá aulas: jazz funk, pole e aéreo. Estuda Fisioterapia (Univiçosa) e Educação Física (UFV) e trabalha com audiovisual. Tem um gato, o Chico.',publico:'',historias:'Pole num poste de rua à noite, com gente olhando (o vídeo recorde). Viagem para Porto Seguro com a mãe. Estilização do vestido azul.',metas:'1 reel por semana, na terça às 18h. Alcançar gente nova e ganhar seguidores.',frases:'Tava doida pra postar essa\nTinha até esquecido que tinha gravado esse vídeo\nFinalmente uma trend legal pra reproduzir\nPedido feito, pedido atendido!',grava:'Grava sempre sem dupla, com o celular apoiado, câmera baixa e corpo inteiro. Luz clara de frente. Edita no CapCut.'};
+const sobre=()=>Object.assign({},SO0,cfg().sobre);
+const sobreTxt=()=>{const s=sobre(),L=SO.filter(x=>s[x[0]]).map(x=>x[1]+': '+s[x[0]]);return L.length?'\nSobre a Bia (use só isto, não invente fatos):\n'+L.join('\n'):''};
+const EST0=[{id:'coreo',n:'Coreo limpa',d:'Sem corte ou 1 corte só. Nome da música grande no topo. Passos escritos na tela.'},{id:'rua',n:'Surpresa na rua',d:'Começa pelo lugar inesperado, depois o movimento. Som ambiente nos 2 primeiros segundos e música em seguida.'},{id:'leve',n:'Dia leve',d:'Cenas de 1 a 2 segundos, corte na batida, uma frase bem-humorada na tela. Para look, gato e viagem.'}];
+const estilos=()=>Array.isArray(cfg().estilos)?cfg().estilos:EST0;
+const estTxt=p=>{const e=estilos().find(x=>x.id===p.estilo);return e?'\nEstilo de edição escolhido: '+e.n+' ('+e.d+')':''};
+const FONTES=['Unbounded','Syne','Nunito Sans','Georgia'];
+const ID0={cores:['#d8246f','#7b3fb5','#e8600c','#fff4f8'],f1:'Unbounded',f2:'Nunito Sans'};
+const ident=()=>{const i=Object.assign({},ID0,cfg().ident);i.cores=ID0.cores.map((c,n)=>/^#[0-9a-f]{6}$/i.test(arr(i.cores)[n]||'')?i.cores[n]:c);if(!FONTES.includes(i.f1))i.f1=ID0.f1;if(!FONTES.includes(i.f2))i.f2=ID0.f2;return i};
+
+function sobreHtml(){const s=sobre(),id=ident();
+ return `<section class="card" style="grid-column:1/-1"><h2>✨ Tudo sobre você</h2><p class="small" style="margin:0 0 8px">Já deixei preenchido com o que eu sabia. Corrija o que estiver errado: o Claude lê isto antes de cada sugestão.</p><form id="fsobre"><div class="f2">${SO.map(([k,n,h])=>`<div><label for="so-${k}">${n}</label><textarea id="so-${k}" style="min-height:84px" placeholder="${h}">${esc(s[k]||'')}</textarea></div>`).join('')}</div><div style="margin-top:8px"><button class="btn">Salvar</button></div></form></section>
+ <section class="card"><h2>🎨 Meu visual</h2><p class="small" style="margin:0">Cores e letras que entram nos carrosséis.</p><form id="fident"><label>Cores</label><div style="display:flex;gap:8px">${id.cores.map((c,i)=>`<input type="color" id="id-c${i}" value="${c}" style="flex:1;height:48px;padding:3px" aria-label="Cor ${i+1}">`).join('')}</div><div class="f2">${[['f1','Letra dos títulos'],['f2','Letra dos textos']].map(([k,n])=>`<div><label for="id-${k}">${n}</label><select id="id-${k}">${FONTES.map(f=>`<option ${id[k]===f?'selected':''}>${f}</option>`).join('')}</select></div>`).join('')}</div><div style="margin-top:8px"><button class="btn">Salvar visual</button></div></form></section>
+ <section class="card"><h2>✂️ Estilos de edição</h2><p class="small" style="margin:0 0 8px">Escolha um deles dentro do post e o roteiro já sai nesse jeito.</p><div class="list">${estilos().map(e=>`<div class="row" style="cursor:default"><span class="m"><b>${esc(e.n)}</b><small style="white-space:normal">${esc(e.d)}</small></span><button class="btn sm alt" data-delest="${esc(e.id)}" aria-label="Tirar ${esc(e.n)}">×</button></div>`).join('')||'<p class="small">Nenhum estilo ainda.</p>'}</div><form id="fest"><label for="es-n">Nome do estilo</label><input id="es-n" placeholder="ex.: Bastidores"><label for="es-d">Como é</label><textarea id="es-d" style="min-height:60px" placeholder="cortes, texto na tela, música, um vídeo de exemplo"></textarea><div style="margin-top:8px"><button class="btn">Guardar estilo</button></div></form></section>`}
+
+const STDIA=['Bastidor de 10 segundos do que você está fazendo agora + caixinha "me pergunta algo"','Enquete com dois looks: qual eu uso?','Trecho do reel da semana + "manda pra amiga que faria isso"','Treino ou aula de hoje, 3 stories curtos em sequência','Enquete: qual música eu danço na próxima?','O Chico em 5 segundos, com uma frase engraçada na tela','Foto bonita da semana + caixinha "que dança você quer ver?"'];
+function hojeCard(ps){const F=ps.filter(p=>p.et<5&&p.fmt!=='stories'),p=F.filter(x=>x.data&&x.data>=hoje()).sort((a,b)=>a.data.localeCompare(b.data))[0]||F.sort((a,b)=>b.et-a.et||String(b.d0||'').localeCompare(String(a.d0||'')))[0];
+ const st=STDIA[new Date().getDay()];
+ let q='Anotar uma ideia',por='Sua fila está vazia.',bt='<button class="btn" data-new="1">+ Nova ideia</button>';
+ if(p){const f=falta(p);q=p.et>=4?'Postar':p.et===3?'Editar':!p.gancho?'Escolher a primeira frase':!p.rot?'Escrever o roteiro':!arr(p.tk).length?'Listar o que filmar':f?'Gravar '+f+(f>1?' cenas':' cena'):!p.leg?'Escrever a legenda':'Editar';
+  const n=p.data?Math.round((pd(p.data)-pd(hoje()))/864e5):null;por=esc(p.t)+' · '+(n==null?'sem data':n===0?'é pra postar hoje':n===1?'é pra postar amanhã':'faltam '+n+' dias ('+esc(fmt(p.data))+')');bt=`<button class="btn" data-open="${esc(p.id)}">Abrir</button>`}
+ return `<section class="card hj"><div><b class="small">PRÓXIMO PASSO</b><h2>${q}</h2><p style="margin:0 0 12px">${por}</p>${bt}</div><div><b class="small">STORY FÁCIL DE HOJE</b><p style="margin:4px 0 12px">${esc(st)}</p><button class="btn alt" data-stdia="1">Copiar ideia</button></div></section>`}
+
+const DEST={rep:['🔁','Repetir a fórmula'],p2:['➡️','Fazer parte 2'],gan:['🎣','Trocar o começo'],fim:['✋','Deixar pra lá']};
+function destSug(p){const o=comVw().filter(x=>x.id!==p.id&&!x.turb),mv=medn(o.map(x=>nv(x,'alc'))),v=nv(p,'alc');if(!v||!mv||o.length<3)return null;
+ const r=v/mv,me=medn(o.map(engR)),e=engR(p),boa=e!=null&&me?e/me:null;
+ if(p.turb)return boa!=null&&boa>1.1?['rep','foi turbinado, mas quem viu reagiu mais que o normal']:['fim','foi turbinado, então as visualizações não contam como prova'];
+ if(r>=2)return['p2',vezes(r)+' que o seu normal em visualizações'];if(r>=1.15)return['rep','acima do seu normal em visualizações'];
+ if(boa!=null&&boa>1.15)return['gan','pouca gente viu, mas quem viu reagiu bem'];return['fim','ficou dentro ou abaixo do seu normal']}
+function destChips(p){const s=destSug(p),d=p.dest||'';return `<div class="chips" style="margin-top:6px">${Object.entries(DEST).map(([k,x])=>`<button class="chip ${d===k?'on':''}" data-dest="${esc(p.id)}|${k}" aria-pressed="${d===k}" style="${!d&&s&&s[0]===k?'border-color:var(--pink)':''}">${x[0]} ${x[1]}</button>`).join('')}${d&&d!=='fim'?(S.posts[p.destId]?`<button class="chip" data-open="${esc(p.destId)}">✓ Já está na fila</button>`:`<button class="btn sm" data-destnovo="${esc(p.id)}">+ Criar na fila</button>`):''}</div>${s?`<p class="small" style="margin:6px 0 0">Sugestão pelos números: <b>${DEST[s[0]][1]}</b>, ${s[1]}.</p>`:''}`}
+function destHtml(){const pr=p=>p.dest==='fim'||S.posts[p.destId]?1:0,L=comVw().sort((a,b)=>pr(a)-pr(b)||nv(b,'alc')-nv(a,'alc')),n=UI.dtodos?L.length:5;if(!L.length)return '';
+ return `<section class="card" style="grid-column:1/-1"><h2>O que fazer com cada post</h2><p class="small" style="margin:0 0 6px">Decida o destino de cada um. Os já resolvidos vão para o fim da lista.</p>${L.slice(0,n).map(p=>`<div style="padding:12px 0;border-top:1px solid var(--edge)"><b>${esc(p.t)}</b> <span class="small">${nv(p,'alc').toLocaleString('pt-BR')} visualizações${nv(p,'comp')?' · '+nv(p,'comp')+' envios':''}${p.turb?' · turbinado':''}</span>${destChips(p)}</div>`).join('')}${L.length>5?`<button class="btn sm alt" data-dtodos="1">${UI.dtodos?'Mostrar menos':'Ver todos ('+L.length+')'}</button>`:''}</section>`}
+
+function doisHtml(p){return `<details id="dois" ${UI.dois||p.gA||p.gB?'open':''} style="margin-top:6px"><summary class="small" style="cursor:pointer;padding:8px 0">Gravar 2 começos e escolher depois</summary><p class="small" style="margin:0">Grave os dois. Antes de postar, veja sem som e fique com o que te faria parar.</p>${['A','B'].map(k=>`<label for="p-g${k}">Começo ${k}${p.gesc===k?' · escolhido ✓':''}</label><div style="display:flex;gap:6px"><input id="p-g${k}" data-f="g${k}" value="${esc(p['g'+k]||'')}" placeholder="${k==='A'?'ex.: a frase mais direta':'ex.: a mais engraçada'}"><button class="btn sm ${p.gesc===k?'':'alt'}" data-gesc="${k}">Usar</button></div>`).join('')}${SAMPLE?`<div style="margin-top:8px"><button class="btn sm" data-doisai="1" ${UI.busy?'disabled':''}>${UI.busy&&UI.cpw==='dois'?'Pensando…':'✨ Escrever os 2'}</button></div>`:''}</details>`}
+async function pedirDois(){const p=S.posts[UI.open];if(!p||!SAMPLE||UI.busy)return;UI.busy=true;UI.dois=true;UI.cpw='dois';render();
+ try{const r=await SAMPLE.json(`${BIA()}${estTxt(p)}\nIdeia: ${p.t}\nRoteiro: ${p.rot||'—'}\nAnotações: ${p.nota||'—'}\nEscreva dois começos para o mesmo vídeo, bem diferentes entre si, cada um com até 12 palavras, para aparecer na tela nos 2 primeiros segundos. Sem frase de efeito nem cara de anúncio. Responda só com JSON: {"a":"mais direto","b":"mais bem-humorado"}`,{modelTier:'quick'});const q=S.posts[p.id];if(q&&r&&(r.a||r.b))await put('posts',Object.assign({},q,{gA:String(r.a||''),gB:String(r.b||''),gesc:''}));else toast('Não veio nada, tenta de novo')}catch(e){errAI(e)}
+ UI.busy=false;UI.cpw=null;render()}
+
+function tkHtml(p){return `<details id="legtk" ${UI.ltk||p.legtk?'open':''} style="margin-top:6px"><summary class="small" style="cursor:pointer;padding:8px 0">Legenda do TikTok</summary><label for="p-ltk" style="margin-top:0">Texto</label><textarea id="p-ltk" data-f="legtk" style="min-height:60px" placeholder="curta, com as palavras que alguém digitaria na busca">${esc(p.legtk||'')}</textarea><label for="p-htk">Hashtags do TikTok</label><input id="p-htk" data-f="hashtk" value="${esc(p.hashtk||'')}"><div class="chips" style="margin-top:8px">${SAMPLE?`<button class="btn sm" data-tkai="1" ${UI.busy?'disabled':''}>${UI.busy&&UI.cpw==='ltk'?'Pensando…':'✨ Escrever'}</button>`:''}<button class="btn sm alt" data-cptk="1">Copiar tudo</button></div></details>`}
+async function pedirTk(){const p=S.posts[UI.open];if(!p||!SAMPLE||UI.busy)return;UI.busy=true;UI.ltk=true;UI.cpw='ltk';render();
+ try{const r=await SAMPLE.json(`${BIA()}\nIdeia: ${p.t}\nGancho: ${p.gancho||'—'}\nRoteiro: ${p.rot||'—'}\nLegenda do Instagram: ${p.leg||'—'}\nEscreva a legenda do TikTok para o mesmo vídeo: 1 frase, diferente da do Instagram, com as palavras que alguém digitaria na busca. Responda só com JSON: {"legenda":"…","hashtags":"3 a 5 hashtags em uma linha"}`,{modelTier:'quick'});const q=S.posts[p.id];if(q&&r&&r.legenda)await put('posts',Object.assign({},q,{legtk:String(r.legenda),hashtk:String(r.hashtags||'')}));else toast('Não veio nada, tenta de novo')}catch(e){errAI(e)}
+ UI.busy=false;UI.cpw=null;render()}
+
+async function roteirar(id){const s=S.salvos[id];if(!s||!SAMPLE||UI.busy)return;UI.busy=true;UI.rsv=id;render();
+ try{const r=await SAMPLE.json(`${BIA()}\nA Bia guardou um post de outra pessoa como inspiração. Você NÃO viu o post: só tem a anotação abaixo. Aproveite a ideia, sem copiar, e crie um reel de 15 a 30 segundos do jeito da Bia.\nPerfil: ${s.perfil||'—'}\nTipo: ${s.tipo||'—'}\nO que a Bia quer aproveitar: ${s.nota||'—'}\nResponda só com JSON: {"titulo":"até 8 palavras","ga":"começo direto, até 12 palavras","gb":"começo bem-humorado, até 12 palavras","roteiro":"cena a cena, por segundos, com o texto na tela, uma cena por linha","takes":[4 a 6 takes curtos],"legenda":"1 ou 2 frases e um pedido só no fim"}`,{modelTier:'default'});
+  UI.busy=false;UI.rsv=null;if(!r||!r.roteiro){toast('Não veio nada, tenta de novo');render();return}
+  const rot=Array.isArray(r.roteiro)?r.roteiro.map(String).join('\n'):String(r.roteiro);put('salvos',Object.assign({},s,{virou:true}));novo({t:String(r.titulo||s.nota||'Ideia'),et:1,gA:String(r.ga||''),gB:String(r.gb||''),gancho:String(r.ga||''),gesc:'A',rot,leg:String(r.legenda||''),tk:arr(r.takes).map(t=>({t:String(t),ok:false})),nota:'Inspiração: '+(s.perfil||'')+' '+(s.url||'')});return}catch(e){errAI(e)}
+ UI.busy=false;UI.rsv=null;render()}
+
+/* ---------- carrossel ---------- */
+const CW=1080,CH=1350,FOTO={};let CR=null,DL=null;
+const carBtn=p=>`<div class="ai"><b>❐ Carrossel</b><p class="small" style="margin:4px 0 8px">${p.fmt==='carrossel'||p.fmt==='foto'?'Monte as telas com as suas cores e salve as imagens.':'Transforma este post em um carrossel novo na fila. O original fica como está.'}</p><button class="btn sm" data-carabre="1">${p.car||S.posts[p.carId]?'Continuar o carrossel':p.fmt==='carrossel'||p.fmt==='foto'?'Montar carrossel':'Transformar em carrossel'}</button></div>`;
+const telas0=p=>{const L=String(p.rot||'').split('\n').map(x=>x.replace(/^\s*(\d+[.)]|tela \d+:|[-•])\s*/i,'').replace(/^[🎥🗣🔤]\s*/u,'').trim()).filter(x=>x&&x!=='—').slice(0,6);return [{t:p.gancho||p.t||'Título',s:'',c:0},...(L.length?L:['Escreva aqui']).map((x,i)=>({t:x.slice(0,140),s:'',c:i%2?3:1})),{t:'Salva pra ver depois',s:cfg().perfil?.user?'@'+cfg().perfil.user:'',c:0}].map(x=>Object.assign({x:.5,y:.45,z:x.t.length>70?56:x.t.length>34?72:92},x))};
+function abreCar(){const p=S.posts[UI.open];if(!p)return;let q=p;if(S.posts[p.carId]){q=S.posts[p.carId];UI.open=q.id;UI.cp=null;UI.ai=null;render()}else if(p.fmt!=='carrossel'&&p.fmt!=='foto'){q=Object.assign({id:nid(),t:p.t+' (carrossel)',et:1,fmt:'carrossel',pilar:p.pilar||'',data:'',conta:p.conta,tk:[],d0:hoje(),gancho:p.gancho||'',rot:p.rot||'',leg:p.leg||'',nota:'Feito a partir do reel: '+p.t,car:telas0(p)});put('posts',Object.assign({},p,{carId:q.id}));UI.open=q.id;UI.cp=null;UI.ai=null;put('posts',q);toast('Carrossel novo na fila')}
+ CR={id:q.id,i:0,T:arr(q.car).length?q.car.map(x=>Object.assign({},x)):telas0(q),foco:document.activeElement};carUI()}
+const lum=h=>{const n=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));return(n[0]*299+n[1]*587+n[2]*114)/1000};
+function quebra(g,t,w){const out=[];String(t||'').split('\n').forEach(par=>{let l='';par.split(/\s+/).forEach(p=>{const n=l?l+' '+p:p;if(g.measureText(n).width>w&&l){out.push(l);l=p}else l=n});out.push(l)});return out}
+function desenha(cv,s,k,n){const g=cv.getContext('2d'),id=ident(),bg=id.cores[s.c]||id.cores[0],f=FOTO[CR.id+':'+s.k];g.fillStyle=bg;g.fillRect(0,0,CW,CH);let ink=lum(bg)>150?'#2a1631':'#ffffff';
+ if(f){const e=Math.max(CW/f.width,CH/f.height),w=f.width*e,h=f.height*e;g.drawImage(f,(CW-w)/2,(CH-h)/2,w,h);g.fillStyle='rgba(20,8,28,.38)';g.fillRect(0,0,CW,CH);ink='#ffffff'}
+ g.fillStyle=ink;g.textAlign='center';g.textBaseline='middle';let z=s.z||80,L;for(;;){g.font=`800 ${z}px "${id.f1}"`;L=quebra(g,s.t,900);if(z<=36||(L.length*z*1.16<820&&L.every(l=>g.measureText(l).width<=980)))break;z-=4}
+ g.font=`600 42px "${id.f2}"`;const M=s.s?quebra(g,s.s,860):[],H=L.length*z*1.16+(M.length?34+M.length*56:0),x=s.x*CW;let y=s.y*CH-H/2+z*.58;g.font=`800 ${z}px "${id.f1}"`;L.forEach(l=>{g.fillText(l,x,y);y+=z*1.16});if(M.length){y+=34-z*.58+28;g.font=`600 42px "${id.f2}"`;M.forEach(l=>{g.fillText(l,x,y);y+=56})}
+ g.font=`600 30px "${id.f2}"`;g.fillText(k+1<n?`${k+1}/${n}  →`:`${k+1}/${n}`,CW/2,CH-64)}
+function carSalva(){if(!CR)return;const p=S.posts[CR.id];if(p)put('posts',Object.assign({},p,{car:CR.T.map(x=>Object.assign({},x))}),true)}
+let CT=null;const carLogo=()=>{clearTimeout(CT);CT=setTimeout(carSalva,700)};
+const carPinta=()=>{const c=$('#cr-cv');if(c&&CR)desenha(c,CR.T[CR.i],CR.i,CR.T.length)};
+function carUI(){const E=$('#estudio');if(!CR){E.innerHTML='';return}const s=CR.T[CR.i],id=ident();CR.T.forEach(x=>{if(!x.k)x.k=nid()});
+ E.innerHTML=`<div class="sheet" style="z-index:12"><div role="dialog" aria-modal="true" aria-label="Montar carrossel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">Montar carrossel</h2><button class="btn alt" data-cr="sai">Pronto</button></div>
+ <div class="crg"><div><canvas id="cr-cv" width="${CW}" height="${CH}" aria-label="Tela ${CR.i+1}: ${esc(s.t)}"></canvas><p class="small" style="margin:6px 0 0;text-align:center">Arraste o texto na imagem para mudar de lugar.</p></div>
+ <div><div class="chips" role="group" aria-label="Telas">${CR.T.map((x,i)=>`<button class="chip ${i===CR.i?'on':''}" data-crt="${i}" aria-label="Tela ${i+1}" style="min-width:44px;min-height:44px">${i+1}</button>`).join('')}${CR.T.length<10?'<button class="chip" data-cr="mais" style="min-height:44px">+ Tela</button>':''}</div>
+ <label for="cr-t">Título</label><textarea id="cr-t" style="min-height:70px">${esc(s.t)}</textarea><label for="cr-s">Texto menor</label><textarea id="cr-s" style="min-height:52px">${esc(s.s||'')}</textarea>
+ <label for="cr-z">Tamanho do título</label><input type="range" id="cr-z" min="40" max="140" step="4" value="${s.z||80}" style="padding:0;height:44px">
+ <label>Fundo</label><div style="display:flex;gap:8px;flex-wrap:wrap">${id.cores.map((c,i)=>`<button data-crc="${i}" aria-label="Fundo ${i+1}" aria-pressed="${s.c===i}" style="width:44px;height:44px;border-radius:50%;cursor:pointer;background:${c};border:3px solid ${s.c===i?'var(--ink)':'var(--line)'}"></button>`).join('')}<label class="btn alt" style="margin:0;display:inline-flex;align-items:center;cursor:pointer">Pôr foto<input type="file" id="cr-f" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px;padding:0"></label>${FOTO[CR.id+':'+s.k]?'<button class="btn alt" data-cr="semfoto">Tirar foto</button>':''}</div>
+ <p class="small">Os textos ficam guardados. As fotos somem quando a página fecha, então salve as imagens antes de sair.</p>
+ <div class="chips">${CR.i?'<button class="btn alt sm" data-cr="antes">← Mover tela</button>':''}${CR.i<CR.T.length-1?'<button class="btn alt sm" data-cr="depois">Mover tela →</button>':''}${CR.T.length>1?`<button class="btn alt sm" data-cr="tira">${CR.conf?'Toque de novo para tirar':'Tirar tela'}</button>`:''}</div>
+ ${SAMPLE?`<div style="margin-top:12px"><button class="btn alt" data-cr="ai" ${UI.busy?'disabled':''}>${UI.busy?'Pensando…':'✨ Escrever as telas pra mim'}</button>${CR.old?' <button class="btn alt" data-cr="volta">Voltar ao texto de antes</button>':''}</div>`:''}
+ <div class="chips" style="margin-top:12px">${DL?'<button class="btn" data-cr="baixa">Salvar esta imagem</button><button class="btn alt" data-cr="todas">Salvar todas</button>':'<p class="small" style="margin:0">Para salvar as imagens, abra este app pelo claude.ai com a sua conta.</p>'}</div></div></div></div></div>`;
+ carPinta();Promise.all([id.f1,id.f2].map(f=>document.fonts.load(`800 60px "${f}"`).catch(()=>{}))).then(carPinta)}
+async function carBaixa(is){if(!DL||!CR)return;const nome=(S.posts[CR.id]?.t||'carrossel').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase().slice(0,40)||'carrossel';let ok=0;
+ for(const i of is){const c=document.createElement('canvas');c.width=CW;c.height=CH;desenha(c,CR.T[i],i,CR.T.length);const b=await new Promise(r=>c.toBlob(r,'image/png'));try{await DL.save({filename:`${nome}-${i+1}.png`,data:b});ok++}catch(e){break}}
+ toast(ok===is.length?(ok>1?ok+' imagens salvas':'Imagem salva'):'Parei em '+ok+' de '+is.length)}
+async function carAI(){const p=S.posts[CR.id];if(!p||!SAMPLE||UI.busy)return;UI.busy=true;carUI();const alvo=CR.id;
+ try{const r=await SAMPLE.json(`${BIA()}\nTransforme este post em um carrossel de 5 a 7 telas. A primeira prende em até 9 palavras. Cada tela do meio traz uma ideia só. A última tem um pedido só: salvar, comentar ou mandar para alguém. Não invente fatos.\nIdeia: ${p.t}\nGancho: ${p.gancho||'—'}\nRoteiro: ${p.rot||'—'}\nLegenda: ${p.leg||'—'}\nAnotações: ${p.nota||'—'}\nResponda só com JSON: {"telas":[{"t":"título curto","s":"apoio de até 14 palavras, ou vazio"}]}`,{modelTier:'default'});const T=arr(r&&r.telas).filter(x=>x&&x.t).slice(0,10);
+  if(CR&&CR.id===alvo&&T.length){const velho=CR.T;CR.old=velho;CR.T=T.map((x,i)=>{const t=String(x.t);return{t,s:String(x.s||''),k:velho[i]?.k||nid(),c:velho[i]?velho[i].c:i%2?3:1,x:.5,y:.45,z:t.length>70?56:t.length>34?72:92}});CR.i=0;carSalva()}else if(!T.length)toast('Não veio nada, tenta de novo')}catch(e){errAI(e)}
+ UI.busy=false;if(CR)carUI();render()}
+document.addEventListener('pointerdown',e=>{if(e.target.id!=='cr-cv'||!CR)return;const c=e.target,s=CR.T[CR.i],b=c.getBoundingClientRect(),x0=e.clientX,y0=e.clientY,sx=s.x,sy=s.y;c.setPointerCapture(e.pointerId);const mv=v=>{s.x=Math.min(.85,Math.max(.15,sx+(v.clientX-x0)/b.width));s.y=Math.min(.85,Math.max(.12,sy+(v.clientY-y0)/b.height));carPinta()},up=()=>{c.removeEventListener('pointermove',mv);c.removeEventListener('pointerup',up);c.removeEventListener('pointercancel',up);carLogo()};c.addEventListener('pointermove',mv);c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up)});
+document.addEventListener('input',e=>{if(!CR)return;const s=CR.T[CR.i],v=e.target.value;if(e.target.id==='cr-t')s.t=v;else if(e.target.id==='cr-s')s.s=v;else if(e.target.id==='cr-z')s.z=+v;else return;carPinta();carLogo()});
+document.addEventListener('change',async e=>{if(e.target.id!=='cr-f'||!CR)return;const f=e.target.files[0];if(!f)return;const k=CR.id+':'+CR.T[CR.i].k;try{FOTO[k]=await createImageBitmap(f);carUI()}catch(x){toast('Não consegui abrir essa foto')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&CR){e.stopImmediatePropagation();carFecha()}},true);
+function carFecha(){clearTimeout(CT);carSalva();const f=CR.foco;CR=null;carUI();render();try{f&&f.isConnected&&f.focus()}catch(e){}}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.crt!==undefined&&CR){CR.i=+d.crt;CR.conf=0;carUI();return}
+ if(d.crc!==undefined&&CR){CR.T[CR.i].c=+d.crc;carUI();carLogo();return}
+ if(d.cr&&CR){const T=CR.T,i=CR.i,c=d.cr;if(c==='sai')return carFecha();if(c==='ai')return carAI();if(c==='baixa')return carBaixa([i]);if(c==='todas')return carBaixa(T.map((_,n)=>n));
+  if(c==='volta'){if(CR.old){CR.T=CR.old;CR.old=null;CR.i=0;carUI();carLogo()}return}if(c==='tira'&&!CR.conf){CR.conf=1;carUI();return}
+  if(c==='mais'){T.splice(i+1,0,{t:'Novo título',s:'',c:T[i].c,x:.5,y:.45,z:80,k:nid()});CR.i++}else if(c==='tira'){T.splice(i,1);CR.i=Math.min(i,T.length-1)}else if(c==='antes'){[T[i-1],T[i]]=[T[i],T[i-1]];CR.i--}else if(c==='depois'){[T[i+1],T[i]]=[T[i],T[i+1]];CR.i++}else if(c==='semfoto')delete FOTO[CR.id+':'+T[i].k];
+  CR.conf=0;carUI();carLogo();return}
+ if(d.carabre)return abreCar();
+ if(d.stdia)return copiar(STDIA[new Date().getDay()]);
+ if(d.dtodos){UI.dtodos=!UI.dtodos;render();return}
+ if(d.dest){const i=d.dest.lastIndexOf('|'),p=S.posts[d.dest.slice(0,i)],k=d.dest.slice(i+1);if(p)put('posts',Object.assign({},p,{dest:p.dest===k?'':k}));return}
+ if(d.destnovo){const p=S.posts[d.destnovo];if(!p||!DEST[p.dest])return;const id=nid(),t={rep:'Mesma fórmula: ',p2:'Parte 2: ',gan:'Começo novo: '}[p.dest]+p.t;put('posts',Object.assign({},p,{destId:id}));novo({id,t,fmt:p.fmt,pilar:p.pilar||'',rot:p.dest==='gan'?p.rot||'':'',nota:'Vem do post "'+p.t+'" ('+(nv(p,'alc')||0).toLocaleString('pt-BR')+' visualizações)'+(p.gancho?'. Começo antigo: '+p.gancho:'')});return}
+ if(d.gesc){const p=S.posts[UI.open],v=p&&p['g'+d.gesc];if(!v)return toast('Escreva esse começo primeiro');upd({gancho:v,gesc:d.gesc});toast('Começo '+d.gesc+' escolhido');return}
+ if(d.doisai)return pedirDois();if(d.tkai)return pedirTk();
+ if(d.cptk){const p=S.posts[UI.open];if(!p||!p.legtk)return toast('Escreva a legenda primeiro');return copiar(p.legtk+(p.hashtk?'\n\n'+p.hashtk:''))}
+ if(d.roteirar)return roteirar(d.roteirar);
+ if(d.delest){putCfg({estilos:estilos().filter(x=>x.id!==d.delest)});return}
+});
+document.addEventListener('submit',e=>{const f=e.target.id,v=id=>($('#'+id)?.value||'').trim(),solta=()=>document.activeElement.blur();
+ if(f==='fsobre'){const o={};SO.forEach(x=>o[x[0]]=v('so-'+x[0]).slice(0,1200));solta();putCfg({sobre:o});toast('Salvo')}
+ if(f==='fident'){const o={cores:[0,1,2,3].map(i=>v('id-c'+i)),f1:v('id-f1'),f2:v('id-f2')};solta();putCfg({ident:o});toast('Visual salvo 🎨')}
+ if(f==='fest'){if(!v('es-n'))return toast('Dê um nome para o estilo');const o={id:nid(),n:v('es-n').slice(0,40),d:v('es-d').slice(0,400)};solta();putCfg({estilos:[...estilos(),o]});toast('Estilo guardado')}
+});
+
+fromHash();render();
+(async()=>{const c=window.claude;if(!c?.use){LOCAL=true;try{const l=JSON.parse(localStorage.getItem('insta-v1')||'null');if(l)S=Object.assign(S,l)}catch(e){}render();return}
+ c.use('downloads').then(d=>{if(d){DL=d;if(CR)carUI()}}).catch(()=>{});
+ c.use('sample').then(s=>{if(s){SAMPLE=s;render()}}).catch(()=>{});
+ const [db,u]=await Promise.all([c.use('db'),c.use('user')]);if(!db||!u){$('#view').insertAdjacentHTML('afterbegin','<p class="small">Entre na sua conta para salvar.</p>');return}
+ UID=await u.id();if(!UID)return;DB=db;
+ const to=setTimeout(()=>toast('Ainda conectando…'),10000);
+ for(const col of ['posts','salvos','nums','publis','musicas'])db.collection(base()+'/'+col).onSnapshot(sn=>{clearTimeout(to);const o={};sn.docs.forEach(d=>{const x=d.data();if(x)o[d.id]=Object.assign({id:d.id},x)});S[col]=o;render()},()=>clearTimeout(to));
+ db.doc(base()).onSnapshot(d=>{S.cfg=(d&&d.exists&&d.data())||{};render()},()=>{});
+})();
+}
+</script>
+
+</body></html>
