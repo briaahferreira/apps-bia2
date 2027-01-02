@@ -8,6 +8,7 @@ Os apps pessoais da Bia, feitos com o Claude.
 | `apps/meu-estudo/` | Meu estudo: semana, revisões e caderno de erros |
 | `apps/meu-insta/` | Meu Insta: ideias e planejamento do Instagram |
 | `apps/meu-armario/` | Meu armário: peças e looks |
+| `apps/meus-treinos/` | Meus treinos: fichas de casa, academia e flexibilidade (as imagens dos movimentos ficam só no app) |
 | `ferramentas/meu-estudo/` | Scripts usados para montar e testar o Meu estudo |
 | `papel-de-parede/` | Papel de parede lilás 2027 e o modelo que gera ele |
 
